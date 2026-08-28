@@ -57,6 +57,8 @@ minutes.
 
 ## Objectives
 
+![Objectives](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/objectives.png)
+
 Security and business objectives with measurable targets : a target value, a
 current value, and a progress percentage derived from the two.
 

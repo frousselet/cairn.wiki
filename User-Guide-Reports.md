@@ -1,6 +1,6 @@
 # Reports and management review
 
-![Calendar](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/calendar.png)
+![Management reviews](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/management-reviews.png)
 
 ## Reports
 
