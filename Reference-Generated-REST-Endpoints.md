@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](Reference-REST-API); the field-level contract of each resource is in its [specification](Specs).
 
-**427 routes** are published across **20 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**429 routes** are published across **22 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -20,6 +20,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`compliance`](#compliance) | 36 |
 | [`context`](#context) | 68 |
 | [`dashboard-layout`](#dashboard-layout) | 1 |
+| [`dependencies`](#dependencies) | 1 |
 | [`groups`](#groups) | 4 |
 | [`incidents`](#incidents) | 68 |
 | [`mcp`](#mcp) | 1 |
@@ -31,6 +32,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`root`](#root) | 2 |
 | [`saved-filters`](#saved-filters) | 2 |
 | [`trust-center`](#trust-center) | 14 |
+| [`update-check`](#update-check) | 1 |
 | [`users`](#users) | 5 |
 
 ## access-logs
@@ -259,6 +261,12 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | Path | Methods | View | URL name |
 | --- | --- | --- | --- |
 | `/api/v1/dashboard-layout/` | GET, PUT, OPTIONS | `accounts.api.views.DashboardLayoutAPIView` | `api-dashboard-layout` |
+
+## dependencies
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/dependencies/` | GET, OPTIONS | `accounts.api.views.DependenciesAPIView` | `api-dependencies` |
 
 ## groups
 
@@ -549,6 +557,12 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/trust-center/subprocessors/` | GET, POST | `trust_center.api.views.SubprocessorViewSet` | `trustcentersubprocessor-list` |
 | `/api/v1/trust-center/subprocessors/<pk>/` | DELETE, GET, PATCH, PUT | `trust_center.api.views.SubprocessorViewSet` | `trustcentersubprocessor-detail` |
 | `/api/v1/trust-center/subprocessors/<pk>/transition/` | POST | `trust_center.api.views.SubprocessorViewSet` | `trustcentersubprocessor-transition` |
+
+## update-check
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/update-check/` | GET, OPTIONS | `accounts.api.views.UpdateCheckAPIView` | `api-update-check` |
 
 ## users
 

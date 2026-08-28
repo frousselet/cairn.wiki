@@ -4,7 +4,7 @@
 
 # MCP tool parameters : General
 
-Input schemas for the 13 `general` tools. The index of every module is in [mcp-tools.md](Reference-Generated-MCP-Tools); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 15 `general` tools. The index of every module is in [mcp-tools.md](Reference-Generated-MCP-Tools); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `ask_assistant`
 
@@ -14,6 +14,12 @@ Ask Cairn's natural-language assistant a read-only question about GRC data (e.g.
 | --- | --- | --- | --- |
 | `question` | `string` | yes | Natural-language question |
 | `language` | `string` | - | ISO language code for the answer (default en) |
+
+## `check_for_updates`
+
+Report whether a newer Cairn release is published than the one this instance runs. Returns 'state' ('outdated', 'current', 'unknown' when GitHub cannot be reached or the build carries no release number, 'disabled' when the check is switched off), the running version, the latest published version and the URL of its release notes.
+
+No parameters.
 
 ## `create_saved_filter`
 
@@ -59,6 +65,14 @@ Get usage documentation for the Cairn MCP server. Call without arguments for the
 Get the unified To do / Doing / Done board aggregating action plans, treatment actions, audits and risk assessments (read-only)
 
 No parameters.
+
+## `list_dependencies`
+
+List the third-party open source components this Cairn instance is built on : name, owner (the organisation publishing it), resolved version, official repository URL and what each one is used for. Same registry as the About modal. Optionally filtered by group.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `group` | `string` | - | Restrict to one group: 'backend' (Python), 'frontend' (JavaScript, CSS, fonts) or 'development' (test and lint tooling). |
 
 ## `list_notifications`
 
