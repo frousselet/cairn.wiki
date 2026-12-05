@@ -4,7 +4,15 @@
 
 # MCP tool parameters : General
 
-Input schemas for the 15 `general` tools. The index of every module is in [mcp-tools.md](Reference-Generated-MCP-Tools); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 20 `general` tools. The index of every module is in [mcp-tools.md](Reference-Generated-MCP-Tools); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+
+## `acknowledge_policy_version`
+
+Acknowledge, as the authenticated user, a document version one has been asked to read (RG-DOC-16 / RG-DOC-17). Records the time, the confirmed statement and the 'mcp' channel on a write-once row. Only the addressee can acknowledge their own row: nobody, an administrator included, can acknowledge on someone else's behalf. Only act on the user's explicit confirmation that they have read the document.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `acknowledgement_id` | `string` | yes | UUID of the caller's own pending row, from list_my_pending_acknowledgements. |
 
 ## `ask_assistant`
 
@@ -40,11 +48,26 @@ Delete one of the current user's saved list filters by id.
 | --- | --- | --- | --- |
 | `id` | `string` | yes | UUID of the object |
 
+## `get_accessibility_statement`
+
+Read what Cairn states about its own accessibility, as the About dialog shows it : 'standard', 'version' and 'level' (the level the product is built to meet), 'conformance' ('not_assessed' until a person has evaluated the product against every criterion; otherwise 'fully_conformant', 'partially_conformant' or 'non_conformant'), 'target' and 'limits' (the two sentences of the statement), 'checks' (the automated checks run on every change, each with the file of the repository that runs it) and 'report_url' (where to report a barrier). Automated checks never prove conformance : do not report the product as conformant unless 'conformance' says so.
+
+No parameters.
+
 ## `get_dashboard_layout`
 
 Get the currently authenticated user's home-dashboard widget layout (ordered list of {key, id, size, visible, zone, params}) and the catalogue of available widgets with their allowed sizes. `id` is the widget type and `key` is the per-instance id. A size is a 'WxH' tile token: width W in 1..4 quarter-columns (1=1/4 .. 4=full width) by height H in 1..4 fixed row units, e.g. '2x1' or '4x2'. A widget with `multiple: true` (e.g. 'indicator') can appear several times, each instance carrying its own `params` (the indicator widget takes `{indicator: <id>, show_chart: bool}`).
 
 No parameters.
+
+## `get_glossary`
+
+The vocabulary of the application : each notion under the one name the interface gives it (essential asset, stakeholder, control...), a plain definition, the other names people know it by, and the acronyms spelled out (ISMS, RTO, SPOF...). Use it to speak the words the user sees on screen, and to map a word they use (asset, audit, CIA) to the name the product uses. No permission required : it holds no record.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `query` | `string` | - | Optional word to look up, by any name a notion is known by, or within a definition. |
+| `language` | `string` | - | Language of the answer. Defaults to the language of the user. |
 
 ## `get_me`
 
@@ -54,11 +77,11 @@ No parameters.
 
 ## `help`
 
-Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, batch, workflow, permissions, examples, users
+Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `topic` | `string` | - | Optional topic: context, assets, compliance, risks, incidents, batch, workflow, permissions, examples, users |
+| `topic` | `string` | - | Optional topic: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users |
 
 ## `kanban_board`
 
@@ -74,6 +97,15 @@ List the third-party open source components this Cairn instance is built on : na
 | --- | --- | --- | --- |
 | `group` | `string` | - | Restrict to one group: 'backend' (Python), 'frontend' (JavaScript, CSS, fonts) or 'development' (test and lint tooling). |
 
+## `list_my_pending_acknowledgements`
+
+List the documents the authenticated user has been asked to acknowledge and has not yet, soonest deadline first: the campaign, the document and version, the due date, and the exact statement to confirm. Needs no permission: every user sees their own requests. Read the text with get_policy_version(policy_version_id) before acknowledging.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `limit` | `integer` | - | Max items to return (default 25, max 100) |
+| `offset` | `integer` | - | Offset for pagination |
+
 ## `list_notifications`
 
 List the currently authenticated user's in-app notifications (most recent first), with the unread count. Set unread_only=true to only return unread notifications.
@@ -82,6 +114,19 @@ List the currently authenticated user's in-app notifications (most recent first)
 | --- | --- | --- | --- |
 | `unread_only` | `boolean` | - | Only unread notifications. |
 | `limit` | `integer` | - | Max results (default 20, max 100). |
+
+## `list_policy_acknowledgements`
+
+List acknowledgement rows (one per addressee and campaign): the caller's own rows, plus the rows of the campaigns within their scopes when they hold documents.acknowledgement.read. Rows are write-once evidence and have no update or delete tool.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `campaign_id` | `string` | - | Restrict to one campaign. |
+| `policy_id` | `string` | - | Restrict to the campaigns of one document. |
+| `user_id` | `string` | - | Restrict to one addressee. |
+| `status` | `string` | - | Restrict to one row status. |
+| `limit` | `integer` | - | Max items to return (default 25, max 100) |
+| `offset` | `integer` | - | Offset for pagination |
 
 ## `list_saved_filters`
 

@@ -59,7 +59,7 @@ The second structural constraint is the `effectiveness_verified` step, which exi
 | `response_plan` | FK, `SET_NULL`, optional | [IncidentResponsePlan](Specs-M6-Incidents-Incident-Response-Plan) | `post_incident_reviews` | The plan this review concludes must be updated. Copied from the incident at creation; editable, because the review may conclude that a *different* plan is the one at fault. |
 | `facilitator` | FK -> User, `SET_NULL`, optional | User | `facilitated_post_incident_reviews` | Who ran the review. Fills `assessor` on every nonconformity the review raises : see [Nonconformities and `assessor`](#nonconformities-and-assessor). |
 | `effectiveness_reviewed_by` | FK -> User, `SET_NULL`, optional | User | `verified_post_incident_reviews` | Who verified that the corrective action worked. Required to reach `effectiveness_verified`. |
-| `participants` | M2M -> User | User | `post_incident_reviews` | Who took part. Recipients of `POST_INCIDENT_REVIEW_DUE`. |
+| `participants` | M2M -> User | User | `post_incident_reviews` | Who took part. |
 | `raised_findings` | M2M | `compliance.Finding` | `post_incident_reviews` | The nonconformities this review raised, with `source = incident` and `incident` set : the **one** ISO 27001 clause 10.2 register, reached through the phase 0 generalisation of `Finding`. |
 | `corrective_action_plans` | M2M | `compliance.ComplianceActionPlan` | `post_incident_reviews` | Clause 10.2 c) corrective actions, reusing the existing 8-step action-plan lifecycle with its owner, assignees, target date, progress, cost estimate and cancellation rules |
 | `failed_controls` | M2M | `compliance.Requirement` | `failing_post_incident_reviews` | The controls that were in place and did not hold |
@@ -157,7 +157,7 @@ Phase 0 also introduces the `compliance.finding` permission feature and re-gates
 
 RG-INC-35 : corrective work is recorded exclusively as `compliance.ComplianceActionPlan` rows linked from `corrective_action_plans`. [IncidentResponseAction](Specs-M6-Incidents-Incident-Response-Action) exists only for in-incident operational steps and carries a plain status column, never a lifecycle. The distinction is clean : *stop the bleeding* is a response action, *make sure this cannot happen again* is a corrective action plan.
 
-The plan's own required fields (`owner`, `gap_description`, `remediation_plan`, `priority`, `target_date`) belong to the compliance module and are not duplicated here. The *New corrective action plan* button on the review opens the compliance form modal with `requirements` pre-seeded from `controls_to_strengthen`.
+The plan's own required fields (`owner`, `priority`, `target_date` at creation; `gap_description` and `remediation_plan` before it is submitted for validation) belong to the compliance module and are not duplicated here. The *New corrective action plan* button on the review opens the compliance form modal with `requirements` pre-seeded from `controls_to_strengthen`.
 
 One mechanical point applies to `raised_findings`, `corrective_action_plans`, `identified_risks` and `identified_vulnerabilities` alike. RG-INC-37 requires every link picker to filter through `linkable_or_linked()`, and a freshly created target is not yet linkable : a new `Finding` runs the core `default` lifecycle and is linkable only in `validated`, a new `ComplianceActionPlan` is linkable only from `to_implement` onward. The *create* actions therefore create the row **and attach it in the same atomic block**, so the link exists before the target is linkable; the manual picker then uses `linkable_or_linked()`, which keeps that already-attached draft row visible while offering only linkable rows for new links. This is precisely what `linkable_or_linked()` (`core/lifecycle.py` `linkable_or_linked()`) is for, and it needs no exception to RG-INC-37.
 
@@ -193,7 +193,7 @@ Clause 10.2 d) requires the organisation to review the effectiveness of any corr
 The mechanism:
 
 1. `submitted -> approved` requires `effectiveness_review_date` (**gate GP-03**). Approval is not allowed to be the end of the story, and the date lands on the calendar feed and in `build_upcoming_deadlines` the same day.
-2. When that date falls due, `POST_INCIDENT_REVIEW_DUE` notifies the facilitator and the participants.
+2. Once that date has passed with no verdict recorded, the review is shown as overdue on its page and on the incident file (`is_effectiveness_overdue`). Nobody is notified : no scheduled command watches the module's deadlines (RG-INC-40).
 3. `approved -> effectiveness_verified` requires `incidents.review.approve`, a mandatory comment, a non-blank `effectiveness_verdict` and a non-null `effectiveness_reviewed_by` (**gate GP-04**, RG-INC-32). It stamps `effectiveness_reviewed_at` and propagates the verdict onto every linked `Finding`, copying `effectiveness_verdict`, `effectiveness_reviewed_at` and `effectiveness_reviewed_by`.
 4. The propagation is a **snapshot at that instant, not a live mirror**. The review's verdict is the aggregate judgement; a nonconformity whose individual verdict differs is edited on the finding itself afterwards, and the finding's own history records the divergence. Nothing re-writes a finding after this transition.
 
@@ -282,6 +282,8 @@ Each gate raises a translated `ValidationError` naming the missing precondition,
 | **GP-02 Submission** (RG-INC-32) | `in_progress -> submitted` | `root_cause` is non-blank **and** `similar_incidents_checked` is `True`. Clause 10.2 b) and b) 3). The transition then normalises `raised_findings` : `source = incident`, `incident = review.incident`, and `assessor = facilitator or user` where blank. |
 | **GP-03 Approval** (RG-INC-32) | `submitted -> approved` | Holder of `incidents.review.approve`, a mandatory comment, **and** a non-null `effectiveness_review_date`. Approving a review with no verification date scheduled is how clause 10.2 d) is missed, so the gate refuses it rather than trusting a reminder. |
 | **GP-04 Effectiveness verdict** (RG-INC-32) | `approved -> effectiveness_verified` | Holder of `incidents.review.approve`, a mandatory comment, a non-blank `effectiveness_verdict` **and** a non-null `effectiveness_reviewed_by`. Stamps `effectiveness_reviewed_at` and propagates the verdict onto each linked `Finding`. |
+
+The answers GP-02, GP-03 and GP-04 wait for are the review's completeness (below), checked by the same transitions on every surface, before the clocks are stamped : a refused move stamps nothing.
 | **GP-05 Restore** | `archived -> draft` | No `core.LifecycleEvent` on this review records a step other than `draft` or `archived`. A review that ever reached `scheduled` can be archived but never restored into a deletable step. Mirrors [Incident](Specs-M6-Incidents-Incident) G-07. |
 | **GP-06 Cancellation** | `* -> cancelled` | The parent incident is itself in a terminal step (`reclassified` or `archived`), and the current step is not already terminal. A live incident must have a live review to reach closure, so there is deliberately **no** path that leaves a closeable incident holding a cancelled one; and because the `OneToOne` is `PROTECT` and RG-INC-31 allows exactly one review per incident, a cancelled review can never be replaced. This is also why no `cancelled -> scheduled` edge exists : a reclassified incident's review is not resumed, and a reclassified incident cannot be un-reclassified. |
 | **GP-07 Write-once stamps** (RG-INC-12) | all | `held_at` and `effectiveness_reviewed_at` are stamped by the override only : excluded from every `ModelForm`, `read_only` in every serializer, absent from every MCP `writable_fields` list, and never cleared. Write-once is prevented at application level and **detected** through `HistoricalRecords`; `QuerySet.update()`, `bulk_update()` and raw SQL bypass `save()`. |
@@ -356,14 +358,14 @@ Viewset stack in the house order : `BatchCreateMixin`, `ScopeFilterAPIMixin`, `L
 
 Two serializers : `PostIncidentReviewSerializer` (full) and `PostIncidentReviewListSerializer` for the index, switched on `self.action == "list"`. `read_only_fields` cover `id`, `reference`, `created_by`, `created_at`, `updated_at`, `version`, `held_at` and `effectiveness_reviewed_at`. `status` is exposed as `CharField(source="workflow_state", read_only=True)`, and `incident_reference`, `facilitator_name` and `effectiveness_reviewed_by_name` as read-only display fields backed by model properties. `incident` is writable on create and `read_only` on update : re-pointing an existing review at a different incident would silently strand the first one.
 
-Phase 0 additionally exposes `/api/v1/compliance/findings/` as a standalone router registration : findings have no standalone route today, every finding URL being nested under an assessment, which an incident-born nonconformity has none of.
+Findings have no standalone REST route : every finding URL of the REST API is nested under an assessment (`/api/v1/compliance/assessments/<uuid>/findings/`), which an incident-born nonconformity has none of. Such a nonconformity is reached on the web register of nonconformities and through the MCP finding tools.
 
 ### MCP
 
 - `_register_crud(server, "post_incident_review", PostIncidentReview, "incidents.review", ...)` generates `list_post_incident_reviews`, `get_post_incident_review`, `create_post_incident_review`, `batch_create_post_incident_reviews`, `update_post_incident_review`, `delete_post_incident_review`, `transition_post_incident_review`, `post_incident_review_allowed_transitions`, `get_post_incident_review_history`.
 - Filters : `incident_id`, `status`, `facilitator_id`, `root_cause_method`, `effectiveness_verdict`. Search fields : `reference`, `root_cause`, `detection_gap`, `what_failed`.
 - `m2m_fields` maps `scope_ids`, `tag_ids`, `participant_ids`, `raised_finding_ids`, `corrective_action_plan_ids`, `failed_control_ids`, `control_to_strengthen_ids`, `identified_risk_ids`, `identified_vulnerability_ids` and `isms_change_ids`.
-- The entity is a `ScopedModel`, so `_register_crud` is called with the default `scope_filtered=True` and **no** `scope_parent_lookup` argument : `_filter_by_scopes()` already handles a direct `scopes` M2M.
+- The entity is a `ScopedModel`, so `_register_crud` needs **no** `scope_parent_lookup` argument : the tools read through `_reach`, which already handles a direct `scopes` M2M.
 - `root_cause_method`, `recurrence_likelihood` and `effectiveness_verdict` each carry a `field_overrides` entry with an explicit `enum` list; every FK id argument names its lookup tool in its description (`Use list_incidents to get valid IDs`, `Use list_findings to get valid IDs`, `Use list_isms_changes to get valid IDs`); `held_at` and `effectiveness_reviewed_at` never appear in `writable_fields`.
 - Attaching a nonconformity through `raised_finding_ids` requires `incidents.review.update`; **creating** one requires `compliance.finding.create`, the phase 0 re-gating of the existing `create_finding` tool away from `compliance.assessment.create`. An agent that holds only incident permissions can link an existing finding and cannot invent one.
 
@@ -385,11 +387,30 @@ Phase 0 additionally exposes `/api/v1/compliance/findings/` as a standalone rout
 
 Phase 0's separate `compliance.finding` feature gets its own `accounts` data migration in the same release. Note that granting `incidents.review.update` does **not** grant the ability to create a nonconformity : that needs `compliance.finding.create`, deliberately, because a nonconformity is a compliance record wherever it comes from.
 
+## Creation and completeness
+
+A review is opened short and written on its page ([usability standard](SDK-Usability-Standard)). The incident's `post_incident_review` transition creates it; the incident file also opens one by hand, ahead of that step.
+
+- **Creation by hand** asks, on one screen : the scheduled date, the facilitator (whoever opens the review, unless they say otherwise) and the participants. The response plan it concludes on is the incident's, set by the form (rule R3), and the review opens on its page.
+- **The edit form has seven sections**, one per card of the page : `planning` (scheduled date, facilitator, participants, response plan, tags), `root_cause` (method, root cause, contributing factors, detection gap), `assessment` (containment assessment, what went well, what failed), `recurrence` (recurrence likelihood, similar incidents checked, the three declared consequences), `controls` (failed controls, controls to strengthen), `outputs` (raised findings, corrective action plans, identified risks and vulnerabilities, ISMS changes) and `effectiveness` (review date, verdict, reviewer, notes).
+- **Completeness** (`PostIncidentReview.COMPLETENESS`), listed on the page under *To complete* and returned as `completeness` by `GET /api/v1/incidents/post-incident-reviews/{id}/` and `get_post_incident_review`; each part is asked from the step that precedes the one it gates, never of a review not yet held :
+
+| Requirement | Key | Blocking |
+| --- | --- | --- |
+| The root cause is filled in | `root_cause` | yes : before `submitted` (GP-02), asked from `in_progress` |
+| Similar incidents were checked for | `similar_incidents_checked` | yes : before `submitted` (GP-02), asked from `in_progress` |
+| The effectiveness review date is set | `effectiveness_review_date` | yes : before `approved` (GP-03), asked from `submitted` |
+| The effectiveness verdict is chosen | `effectiveness_verdict` | yes : before `effectiveness_verified` (GP-04), asked from `approved` |
+| The effectiveness reviewer is assigned | `effectiveness_reviewed_by` | yes : before `effectiveness_verified` (GP-04), asked from `approved` |
+| The review has a facilitator | `facilitator` | no |
+
+A verified or cancelled review lists nothing to complete. Its long texts are typed in the rich-text editor and shown formatted, sanitized at render time (`|rich`); a page help (`incidents.review_detail`) says what a review is and what to do first.
+
 ## UI
 
 **List** (`/incidents/post-incident-reviews/`) : the house stack (`LoginRequiredMixin`, `PermissionRequiredMixin`, `ListSummaryMixin`, `PredefinedFilterMixin`, `AdvancedFilterMixin`, `SavedFilterMixin`, `ColumnPreferenceMixin`, `ScopeFilterMixin`, `SortableListMixin`, `ListView`, with `ListSummaryMixin` strictly left of `ScopeFilterMixin`), `page_header` with `accent="incidents"`, an `#item-table-body` HTMX partial and the filter offcanvas. Columns : reference, incident (reference and title), state, facilitator, `scheduled_date`, `held_at`, root cause method, `effectiveness_review_date` and the effectiveness verdict. A review whose `effectiveness_review_date` has passed while it is still in `approved` is flagged in the row : that is an open clause 10.2 d) obligation, and it is the single most useful thing this list shows.
 
-**Detail** (`/incidents/post-incident-reviews/<uuid>/`) : a **strict 2-column card layout, no nav-tabs**.
+**Detail** (`/incidents/post-incident-reviews/<uuid>/`) : a **strict 2-column card layout, no nav-tabs**. *To complete* comes first; every card carries the Edit of the section that holds its fields, and the card of the people and dates is titled *Planning*.
 
 - Left column, stacked cards:
   - **Root cause** : `root_cause_method` rendered as a chip beside `root_cause`, then `contributing_factors`, `detection_gap` and `containment_assessment`. The method chip sits *before* the cause on purpose.
@@ -404,16 +425,15 @@ Phase 0's separate `compliance.finding` feature gets its own `accounts` data mig
 
 Create and update use `HtmxFormMixin` drawer modals, with mobile-first care on the eight multi-select widgets in the Outcomes card and on the sticky action bar : this is, after the response plan, the second-tallest form in the module, and on small screens the outcome pickers render as an accordion so the action bar stays reachable.
 
-`scheduled_date` and `effectiveness_review_date` are both fed into the calendar under the `incident` category and into `build_upcoming_deadlines`. Reviews belonging to an exercise incident are excluded from both feeds (RG-INC-17).
+`scheduled_date` and `effectiveness_review_date` are both fed into the calendar under the `incident` category and into `build_upcoming_deadlines`. Reviews belonging to an exercise incident are excluded from both feeds (RG-INC-17). Neither date sends a notification when it falls due (RG-INC-40).
 
 ## Notifications
 
 | Type | Fired when | Recipients | Channel |
 |---|---|---|---|
-| `POST_INCIDENT_REVIEW_DUE` | `scheduled_date` or `effectiveness_review_date` falls due, swept daily by `escalate_incident_deadlines` | The facilitator and the participants | In-app |
 | `RISK_REVIEW_TRIGGERED_BY_INCIDENT` | The review sets `risk_reassessment_required`, or an incident realises a risk carrying an active `RiskAcceptance` (RG-INC-36) | The risk owners and the acceptance owner | In-app, email |
 
-Both follow `notify_lifecycle_submitted` : the in-app rows are created in the same transaction as the change, rendered per recipient under `translation.override(recipient.language)`, with email and WebSocket delivery scheduled on `transaction.on_commit()` so a rolled-back transition sends nothing. No new notification model is needed : `accounts.Notification` already targets any object through a `GenericForeignKey`, and naming the route `incidents:post-incident-review-detail` makes `_target_url` resolve with no special casing.
+It follows `notify_lifecycle_submitted` : the in-app rows are created in the same transaction as the change, rendered per recipient under `translation.override(recipient.language)`, with email and WebSocket delivery scheduled on `transaction.on_commit()` so a rolled-back transition sends nothing. No new notification model is needed : `accounts.Notification` already targets any object through a `GenericForeignKey`, and naming the route `incidents:post-incident-review-detail` makes `_target_url` resolve with no special casing.
 
 There is deliberately no *review submitted for approval* notification of the RG-LC-06 kind, because that helper fires only for the core `default` lifecycle's `pending` step. If one is wanted it is an explicit module notification with its own `NotificationType` value, not something inherited by naming a step `submitted`.
 

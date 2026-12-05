@@ -16,6 +16,7 @@
 - [RiskTreatmentPlan](Specs-M4-Risks-Risk-Treatment-Plan) (with TreatmentAction sub-entity)
 - [RiskAcceptance](Specs-M4-Risks-Risk-Acceptance)
 - [ISO27005Risk](Specs-M4-Risks-ISO27005-Risk) (ISO 27005 sub-module)
+- [Threat](Specs-M4-Risks-Threat) and [Vulnerability](Specs-M4-Risks-Vulnerability) (the catalogues of the ISO 27005 sub-module)
 - [EBIOS RM sub-module](Specs-M4-Risks-EBIOS-RM)
 
 ---
@@ -60,7 +61,7 @@ The module breaks down into three parts:
 | Context and Organization | The scope (Scope), the issues and the interested parties feed the risk assessment context. Business activities are the objects of EBIOS RM workshop 1. |
 | Asset management | Essential assets carry the security needs (CIA) and define the impacted business values. Support assets are the targets of vulnerabilities and operational scenarios. |
 | Compliance | Non-conformities can generate risks. Compliance requirements can be linked to identified risks. |
-| Measures | Security measures reduce the risk level. Risk treatment generates new or reinforced measures. |
+| Controls | Security [controls](Specs-M8-Controls) treat risks. Risk treatment plans and EBIOS PACS measures create or reinforce controls (`Control.risks`, `Control.treatment_plans`, `Control.pacs_measures`). |
 | Suppliers | Suppliers are stakeholders of the ecosystem (EBIOS RM workshop 3) and can be risk vectors. |
 | Audits | Audit findings can reveal risks or validate the effectiveness of treatments. |
 | Incidents | Incidents feed the reassessment of risks and validate (or invalidate) the identified scenarios. |
@@ -310,7 +311,7 @@ The module is accessible via a main navigation item "Risk Management" breaking d
 - **List:** Table with columns (Reference, Name, Source, Impacted assets, C/I/A, Likelihood, Impact, Initial level, Current level, Residual level, Treatment, Owner, Status). Color coding by risk level. Advanced filters.
 - **Risk matrix:** Matrix view likelihood × impact positioning each risk as a bubble (size proportional to the number of impacted assets). Toggle between initial / current / residual risk.
 - **Comparison view:** Overlay of the initial and residual positions to visualize the effect of the treatment.
-- **Detail / Edit:** Form with tabs (Identification, Analysis, Treatment, Acceptance, History, Relationships).
+- **Detail / Edit:** the detail page follows the [detail anatomy](SDK-UI-Components) : stacked section cards (Identification, Analysis, Treatment, Acceptance, Relationships) under the lifecycle stepper, a key-figures rail, the traceability card last, and the history panel; editing opens the modal form.
 
 ### 7.5 ISO 27005 views
 

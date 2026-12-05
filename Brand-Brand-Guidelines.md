@@ -53,20 +53,33 @@ otherwise complex path. Cairn (the product) is that marking.
 
 ## Logo
 
-The Cairn logo is a **responsive two-variant system** sharing a common bowl
-(the cup opening upward) but with an inner element that changes based on
-render size. Like a real cairn seen from far away (silhouette) and then up
-close (distinct stones).
+The Cairn logo is a **responsive two-variant system** : stones stacked on the
+navy tile. Like a real cairn : up close, four stones laid one on the other,
+each slightly off-balance; from far away, three upright stones whose
+silhouette still reads.
 
 ### The two variants
 
 | Variant | When | File |
 | --- | --- | --- |
-| **Primary** - Stepped cairn | ≥ 24 px: sidebar brand, header, splash, high-res app icon | [`mark.svg`](./mark.svg) |
-| **Small** - Peak silhouette | ≤ 22 px: favicon, browser tab, low-res OS icon, dense lists | [`mark-sm.svg`](./mark-sm.svg) |
+| **Primary** - Four stones | ≥ 24 px: sidebar brand, About dialog, sign-in, authorisation and error pages, high-res app icon | [`mark.svg`](./mark.svg) |
+| **Small** - Three stones | ≤ 22 px: favicon, browser tab, low-res OS icon, dense lists | [`mark-sm.svg`](./mark-sm.svg) |
 
 > Rule: under 24 px, switch to `mark-sm`. Above, stay on `mark`.
 > 32 px belongs to the primary (where it starts to shine).
+
+**Colours.** The tile is the identity navy `#1E3A8A`, and `#3B5BB8` in the
+dark theme for contrast on the charcoal surface. The stones of the primary
+mark are white at the base and lighten into blue toward the top (`#FFFFFF`,
+`#E6ECFF`, `#C7D3FF`, `#A3B7FF` on the light tile; `#FFFFFF`, `#EEF2FF`,
+`#D9E1FF`, `#C3D0FF` on the dark one); the small mark keeps three white
+stones. On the account activation page the tile takes the company accent.
+
+**In templates**, the mark is one include, never a pasted SVG :
+`{% include "includes/cairn_mark.html" %}` renders the light and the dark
+tile, switched by the theme; `{% include "includes/cairn_mark.html" with
+tile="#1E3A8A" %}` renders one mark on the given tile, for a shell that does
+not switch. The favicon of every page is `static/img/cairn_mark_sm.svg`.
 
 ### Wordmark
 
@@ -82,7 +95,7 @@ mark height.
 
 ```text
   ╭───╮
-  │ ▲ │   CAIRN.
+  │ ☰ │   CAIRN.
   ╰───╯
 ```
 
@@ -97,10 +110,11 @@ margin all around.
 - ❌ Do not reduce the primary variant under 24 px. Use `mark-sm` instead.
 - ❌ Do not place the mark on a background that makes it unreadable (e.g.
   navy on navy). Prefer white, cream, or sufficiently contrasted ink.
-- ❌ Do not invert the colours (the bowl stays white on navy, never the
+- ❌ Do not invert the colours (the stones stay light on navy, never the
   other way around).
-- ❌ Do not change the internal proportions, do not stretch, do not rotate.
-- ❌ Do not fill the bowl with another colour that would clash with the
+- ❌ Do not change the internal proportions, do not stretch, do not rotate
+  the mark (the slight tilt of each stone is part of the drawing).
+- ❌ Do not recolour the stones with a hue that would clash with the
   navy primary.
 
 ---
@@ -114,10 +128,12 @@ and three semantic colours **reserved for status only**.
 
 | Token | Hex | Usage |
 | --- | --- | --- |
-| `--accent` | `#1E3A8A` | Navy. The identity colour. Logo, active link, focus ring, primary CTA. |
+| `--accent` | `#1E3A8A` | Navy. The identity colour, as a **fill** : logo, primary CTA, active marker, progress. |
+| `--accent-text` | `#1E3A8A` | Navy as **text** : links, accent labels, accent icons. Same value as the fill on the light theme, a lighter tint on the dark one (see Fill and ink). |
 | `--accent-hover` | `#1E2E5E` | Deeper navy. `hover` / `active` state of primary. |
 | `--accent-soft` | `#EEF2FF` | Pale lavender. Active chip backgrounds, info alerts, subtle hovers. |
-| `--accent-glow` | `rgba(99,102,241,.18)` | Focus ring outline. |
+| `--accent-glow` | `rgba(30,58,138,.20)` | Soft halo around a focused field or a primary button. Decoration, never the only focus indicator. |
+| `--accent-contrast` | `#FFFFFF` | What sits on the accent fill (button label, check mark). |
 
 ### Neutrals (canvas and surfaces)
 
@@ -129,7 +145,7 @@ and three semantic colours **reserved for status only**.
 | `--surface-subtle` | `#F5F5F5` | Disabled state, visual separators. |
 | `--text-primary` | `#18181B` | Titles, values, main table text. |
 | `--text-secondary` | `#52525B` | Secondary labels, meta information. |
-| `--text-muted` | `#A1A1AA` | Placeholders, eyebrows, counters, ancillary info. |
+| `--text-muted` | `#6B6B74` | Placeholders, eyebrows, counters, ancillary info. The lightest grey that carries text. |
 | `--border-light` | `rgba(0,0,0,.08)` | Card, input, sidebar borders. |
 | `--border-subtle` | `rgba(0,0,0,.05)` | Separators inside lists. |
 | `--border-hairline` | `rgba(0,0,0,.03)` | Intra-table lines. |
@@ -146,6 +162,24 @@ and three semantic colours **reserved for status only**.
 | `--danger-soft` | `#FEF2F2` | Danger alert / chip background. |
 | `--info` | `#0891B2` | Neutral information. |
 | `--info-soft` | `#ECFEFF` | Info alert / chip background. |
+
+### Fill and ink
+
+A colour has two tones, because a fill and a text do not need the same
+contrast : a dot, a bar or an icon tile reads at 3:1, a word needs 4.5:1.
+
+| Fill (dot, bar, tile, button) | Ink (text) | Light | Dark |
+| --- | --- | --- | --- |
+| `--accent` | `--accent-text` | `#1E3A8A` | `#869FEA` |
+| `--success` | `--success-text` | `#15803D` | `#10B981` |
+| `--warning` | `--warning-text` | `#B45309` | `#F59E0B` |
+| `--danger` | `--danger-text` | `#B91C1C` | `#F87171` |
+| `--info` | `--info-text` | `#0E7490` | `#06B6D4` |
+
+> Rule: text never uses a fill token. `color: var(--success)` is a 3:1 colour
+> used as a word; write `color: var(--success-text)`. A badge is the ink on
+> the soft background (`--success-text` on `--success-soft`). A test fails
+> the build on a fill token used as a text colour.
 
 > Rule: no semantic colour is used as decoration. If an element is not a
 > status, it takes navy or a neutral. The one sanctioned exception is an
@@ -166,7 +200,9 @@ warm-charcoal, never true black (#000), off-white text never pure white.
 | `--surface-raised` | `#1C1F23` |
 | `--text-primary` | `#E4E4E7` |
 | `--text-secondary` | `#A1A1AA` |
-| `--accent` | `#818CF8` (lighter indigo to carry on dark backgrounds) |
+| `--text-muted` | `#8E8E98` |
+| `--accent` | `#3B5BB8` (the fill : buttons, markers) |
+| `--accent-text` | `#869FEA` (the ink : the fill is too deep to read as text on charcoal) |
 
 ### WCAG 2.2 contrast
 
@@ -174,13 +210,32 @@ warm-charcoal, never true black (#000), off-white text never pure white.
 | --- | --- | --- |
 | `text-primary #18181B` on `bg-page #FAFAFA` | 16.6:1 | AAA |
 | `text-secondary #52525B` on `surface #FFFFFF` | 7.9:1 | AAA |
-| `text-muted #A1A1AA` on `surface #FFFFFF` | 2.85:1 | AA for large text only |
-| `accent #1E3A8A` on `surface #FFFFFF` | 10.2:1 | AAA |
-| `#FFFFFF` on `accent #1E3A8A` (primary CTA) | 10.2:1 | AAA |
-| `success #16A34A` on `surface #FFFFFF` | 3.4:1 | AA (UI), AA large text |
+| `text-muted #6B6B74` on `surface #FFFFFF` | 5.3:1 | AA |
+| `text-muted #6B6B74` on `surface-subtle #F5F5F5` | 4.8:1 | AA |
+| `accent #1E3A8A` on `surface #FFFFFF` | 10.4:1 | AAA |
+| `#FFFFFF` on `accent #1E3A8A` (primary CTA) | 10.4:1 | AAA |
+| `success-text #15803D` on `success-soft #F0FDF4` (badge) | 4.8:1 | AA |
+| `warning-text #B45309` on `warning-soft #FFFBEB` (badge) | 4.8:1 | AA |
+| `danger-text #B91C1C` on `danger-soft #FEF2F2` (badge) | 5.9:1 | AA |
+| `info-text #0E7490` on `info-soft #ECFEFF` (badge) | 5.2:1 | AA |
+| `success #16A34A` on `surface #FFFFFF` (fill only) | 3.3:1 | AA for a graphic, not for text |
+| Dark : `text-muted #8E8E98` on `surface-raised #1C1F23` | 5.1:1 | AA |
+| Dark : `accent-text #869FEA` on `surface-raised #1C1F23` | 6.4:1 | AA |
 
-> `text-muted` must never carry running text - it is reserved for labels,
-> eyebrows and small annotations where the lightness is intentional.
+> Every text token reads at 4.5:1 or more on every surface, in both themes :
+> `core/tests/test_contrast.py` recomputes the ratios from the tokens and
+> fails the build otherwise. Greys lighter than `text-muted` (`neutral-400`
+> and below) are for borders and decoration, never for text. On a tinted
+> table row the ancillary text takes `text-secondary`.
+
+### Colours chosen by an administrator
+
+The company accent and the Trust Center accent are free colours. Whatever is
+typed, the interface derives from it (`core/colors.py`) : the **ink** (same
+hue, lightness moved as far as 4.5:1 asks on each theme), the **label** that
+sits on the fill (near-black or white, whichever reads), and for the Trust
+Center banner a **fill** deepened until its white text reads. A pale yellow
+stays a yellow button; the links drawn in it turn ochre.
 
 ---
 
@@ -224,7 +279,8 @@ Emphasis is carried by weight. GitLab Sans is variable, so non-standard weights
 | `h5` | GitLab Sans | 0.9375rem (15 px) | 600 | normal | 1.4 |
 | `h6` (eyebrow) | GitLab Sans | 0.75rem (12 px) | 600 | +0.04em uppercase | 1.4 |
 | `.display-4` / `.display-6` / `.text-display` | GitLab Sans | 2.25rem (36 px) / … | 700 | normal | 1.1 |
-| `.page-header__title` | GitLab Sans | 2.5rem (1.875rem ≤992px · 1.25rem compact) | 810 | normal | 1.12 |
+| `.page-header__title` | GitLab Sans | 2rem (1.625rem ≤992px · 1.25rem compact) | 810 | normal | 1.15 |
+| `.page-header__title--long` (record names) | GitLab Sans | 1.5rem (1.3125rem ≤992px) | 810 | normal | 1.2 |
 | Sidebar app name | GitLab Sans | 1.25rem | 810 | normal | - |
 | KPI / stat-card value · Overall compliance | GitLab Sans | 1.375-2.75rem | 900 | normal | 1-1.2 |
 | `body` | GitLab Sans | 0.9375rem (15 px) | 400 | normal | 1.6 |
@@ -296,10 +352,17 @@ AND spacing, not from thick borders.
 ### Spacing
 
 The app uses Bootstrap classes (`mb-3`, `gap-2`, `g-4`, ...) with the
-adjustments defined in `templates/base.html`. In direct CSS, prefer `rem`
+adjustments defined in the design system stylesheets (`static/css/cairn/`). In direct CSS, prefer `rem`
 values consistent with the Bootstrap scale:
 
 `0.25rem` / `0.5rem` / `0.75rem` / `1rem` / `1.25rem` / `1.5rem` / `2rem` / `2.5rem` / `3rem`
+
+**Vertical rhythm.** One cadence for a page : `1.5rem` between blocks (cards,
+the lifecycle bar, the key-figure strip, a banner) and `1rem` under the page
+header. The page starts `1.75rem` from the top of the window. Calm does not
+mean empty : on a laptop screen the first content block lands in the top third
+of the page, and a list shows its first rows without scrolling. A component
+that needs more air than this cadence is a component that is too big.
 
 ---
 
@@ -398,6 +461,10 @@ action on the right. Cancel is always neutral (`btn-secondary`), never red.
 {% endpage_header %}
 ```
 
+- The title takes the free width and wraps inside it; the actions stay on its
+  right and only drop under it on a phone.
+- A record name (longer than 32 characters) renders one size down, so it holds
+  on one or two lines. The tag decides; a template never sets a title size.
 - Without `accent`: plain header, normal h1.
 - With `accent="<module>"`: a 2 px coloured line appears under the eyebrow.
   Available modules: `risks`, `compliance`, `assets`, `context`, `reports`,
@@ -406,8 +473,9 @@ action on the right. Cancel is always neutral (`btn-secondary`), never red.
 ### Form inputs (token-level)
 
 Inputs use a `1px` border, radius `0.75rem`, padding `0.5625rem 0.875rem`.
-Focus draws an accent ring (`0 0 0 3px var(--accent-glow)`) and switches
-the border to `--accent`. Labels are 13 px, weight 600, in
+Focus switches the border to `--accent-text` and adds a soft halo
+(`0 0 0 3px var(--accent-glow)`); the border change is the indicator, the
+halo is decoration. Labels are 13 px, weight 600, in
 `--text-secondary`.
 
 For the doctrine, anatomy, steps, validation, deletion, accessibility and
@@ -440,12 +508,14 @@ error.
 
 ### Principles
 
-These seven rules govern **every** form in the product. They are not
+These eight rules govern **every** form in the product. They are not
 suggestions to weigh case by case : a screen that breaks one of them is a
 bug, not a variant. The aim is the 2026 baseline for data-entry surfaces -
 focused, single-task overlays that never make the user lose their place,
 never make them scroll to find the next field, and always tell them how
-far they have left to go.
+far they have left to go. A form must be usable by someone who has never
+seen the product : the measurable part of these rules is the
+[usability standard](SDK-Usability-Standard), held by tests.
 
 | # | Principle | What it means concretely |
 | --- | --- | --- |
@@ -454,8 +524,9 @@ far they have left to go.
 | 3 | **Reusable by construction** | The shell, the field partials and the step chrome are shared components. A new form composes them; it never re-implements layout, validation rendering or footer. |
 | 4 | **One form per action** | Create and edit are distinct forms - distinct form classes, distinct endpoints, distinct modals, distinct titles. No single template branches on `instance.pk` to do both jobs. |
 | 5 | **No vertical scroll, visible progress** | Every step fits within the viewport on a 13-inch laptop. A form too large for one step becomes a multi-step modal, and the user always sees where they are and what remains. |
-| 6 | **Required fields are unmistakable** | Required fields are marked at the label and counted in the progress meter. The user never discovers a field was mandatory only after submitting. |
-| 7 | **Every field has a helper** | Each data field carries a short, always-visible helper under the control. Guidance is never hidden behind a tooltip or an info icon. A self-evident adornment control (e.g. the icon picker, whose label and affordance already say what it is) may omit it. |
+| 6 | **Required fields are unmistakable** | Required fields are marked at the label and counted in the progress meter. The user never discovers a field was mandatory only after submitting, and a field left empty answers with its own name. |
+| 7 | **A helper says something, or is absent** | A helper tells what the label does not : an example, a consequence, how to answer. It is always visible under the control, never hidden behind a tooltip or an info icon. A helper that says its label again ("Name : name of the scope") is removed : it costs a line and teaches the reader to skip helpers. |
+| 8 | **Create short, complete on the record** | A creation asks for what makes the record exist : six fields at most, one screen, no steps. The record then opens on its own page, which lists what it still needs and edits it one card at a time. Its lifecycle refuses to make it authoritative while something it needs is missing. |
 
 ### One model, everywhere : the form modal
 
@@ -466,6 +537,8 @@ edit and confirm alike.
 
 - The form **never navigates**. The URL behind it does not change to a
   full-page form route; the underlying screen stays mounted and dimmed.
+  One exception, on purpose : a **creation closes on the page of the new
+  record**, where the rest of it is filled in (principle 8).
 - Closing (Escape, scrim click, Cancel) **restores the exact context** :
   scroll position, applied filters, table selection. The user resumes
   where they were, not on a reloaded list.
@@ -515,10 +588,12 @@ is derived.
 
 | Piece | Where | Role |
 | --- | --- | --- |
-| `SteppedFormMixin` / `Step` | `core/modal_forms.py` | Declarative steps, row layout, coverage + row-cap validation, `is_stepped` / `is_multistep` / `modal_size` / `required_field_count` / `iter_steps()`. |
+| `SteppedFormMixin` / `Step` | `core/modal_forms.py` | Declarative steps, row layout, coverage + row-cap validation, `is_stepped` / `is_multistep` / `modal_size` / `required_field_count` / `iter_steps()`. A step with a `key` is a section (`FormClass(..., section="key")`), with an optional `intro`; required errors are named after their field. |
+| `HtmxFormMixin` | `core/mixins.py` | Serves the form in the modal or on a page, opens it on `?section=<key>`, names the action (*Create* / *Save*), lands on the record after a creation (`land_on_record`). |
+| `Completeness` | `core/completeness.py` | What a record needs before its lifecycle lets it through; `{% completeness_card %}` lists it on the record page. |
 | Shell | `templates/includes/modal_form.html` | Modal chrome; emits `data-mform`, `data-modal-size`, `novalidate` (multi-step) and the progress / footer. |
 | Field / row / progress | `includes/form_field.html`, `form_row.html`, `form_steps.html`, `form_progress.html` | Auto-render of the steps. |
-| Generic JS + CSS | `templates/base.html` | Step navigation, completion meter, dialog sizing, focus, widget re-init, `#hx-live` error count. No per-entity JS. |
+| Generic JS + CSS | `templates/base.html` (JS), `static/css/cairn/07-forms.css` (CSS) | Step navigation, completion meter, dialog sizing, focus, widget re-init, `#hx-live` error count. No per-entity JS. |
 | Container | `#itemDrawer` (in `base.html`) | One centered Bootstrap modal, swap region `#drawer-form-content`, driven by the shared `HtmxFormMixin` (`core/mixins.py`). |
 | Custom field widgets | `context/widgets.py` | `IconPickerWidget`, `ImageUploadWidget` - reusable controls that auto-render in a step. |
 
@@ -567,9 +642,11 @@ remains :
 - **Multi-step** : a step indicator sits in the modal header - numbered,
   labelled pills connected by a thin rule, with done / current / upcoming
   states (the same visual language as the workflow stepper). The current
-  step is the navy pill; done steps carry a checkmark; upcoming steps are
-  faded. Forward is gated on the current step's required fields being
-  valid; backward is always free and never loses input.
+  step is the navy pill; upcoming steps are faded. Each step is a **button** :
+  a step already filled in reopens, and every step of a record being edited.
+  Creating, forward is gated on the current step's required fields being
+  valid; backward is always free and never loses input. Editing, nothing is
+  gated : the record exists, the server validates on save.
 - **Single-step** : a slim **completion meter** in the header counts
   required fields - "2 of 5 required" - filling toward navy as the user
   progresses. It is a calm progress signal, not a validation alarm :
@@ -580,16 +657,16 @@ remains :
 | Form fits one viewport | Completion meter | Header chip "N of M required", `--accent` fill, `--surface-subtle` track. |
 | Form exceeds one viewport | Step indicator | Header stepper, pills navy / check / faded, thin connecting rule. |
 
-**Multi-step navigation lives outside the modal.** A multi-step form has
-**no footer** : navigation is two floating round arrows just outside the
-dialog, vertically centred (`.mform-nav`, rendered once in `base.html` and
-wired by the stepper JS). The left arrow goes back (hidden on the first
-step); the right arrow advances and, on the **last step, becomes a navy
-check** that submits. Clicking the check **spins it in place** while the
-item saves. There is no Cancel button : **cancellation is the header X or a
-backdrop click**. On narrow screens the arrows tuck into the lower corners
-of the dialog. Single-step forms keep the standard sticky footer (Cancel
-left, Save right).
+**Every form ends on a footer whose buttons carry words.** A multi-step
+form has the same footer as any other, with two more buttons : **Cancel**
+on the left; **Previous** (from the second step on), **Next** and the
+action on the right. Creating, the action (**Create**) comes on the last
+step, in place of Next. Editing, the action (**Save**) is offered on every
+step and Next becomes the quiet button : one primary action at a time. No
+button made of an icon alone moves through a form : the round arrows that
+once floated outside the dialog told a newcomer neither what they did nor
+that the left one was the way back. On a phone the buttons wrap, and the
+action of a record being edited takes the last row whole.
 
 When the active step changes, the modal **morphs its height with a smooth
 260 ms ease** (a measure-swap-measure height tween on the modal content)
@@ -599,10 +676,13 @@ instead of snapping, so steps of different heights feel continuous.
 ### Anatomy of a field
 
 The four parts of any field, always in this order: label, control,
-helper, error. Helper is **mandatory on data fields** : every such field
-defines `help_text` and the partial renders it. A data field with no
-helper is an unfinished field; only a self-evident adornment control
-(e.g. the icon picker) may omit it.
+helper, error. The helper is there **when it says something the label does
+not** : an example ("Head office", "The whole company"), a consequence
+("They get access to everything in it"), how to answer ("Write *no
+exclusion* when it covers everything"). A field whose label says it all
+carries none. A notion that needs explaining is explained once, in the
+sentence that introduces its step (`Step(..., intro=...)`), not under each
+of its fields.
 
 ```django
 <div class="mb-3">
@@ -619,8 +699,19 @@ helper is an unfinished field; only a self-evident adornment control
 | --- | --- | --- |
 | Label | `.form-label` | 13 px / 600 / `--text-secondary`. Trailing `*` on required (with a space before it). Never hidden, never replaced by a placeholder. |
 | Control | `.form-control` / `.form-select` / `.form-check-input` | 15 px / 500 / `--text-primary`. 1 px border, radius `0.75rem`, padding `.5625rem .875rem`. |
-| Helper | `.form-text` | 13 px / 400 / `--text-muted`. **Always present.** Short, concrete, says what the value is for or how to fill it. No terminal punctuation unless it's a full sentence. |
-| Error | `.invalid-feedback.d-block` | 13 px / 400 / `--danger`. Says what to fix, not just "invalid". Use `.d-block` so it appears unconditionally below the control. |
+| Helper | `.form-text` | 13 px / 400 / `--text-muted`. **Present when it adds to the label, absent otherwise.** Short, concrete : an example, a consequence, how to answer. No terminal punctuation unless it's a full sentence. |
+| Error | `.invalid-feedback.d-block` | 13 px / 400 / `--danger`. Says what to fix, not just "invalid". A required field left empty names itself and the act : *Fill in "Name".*, *Choose a value for "Type".* (set by the engine, a form may give its own). Use `.d-block` so it appears unconditionally below the control. |
+
+**An empty select says what empty means.** A select never opens on Django's
+row of dashes : a required one opens on *Choose…*, an optional one on *None*.
+The shared field partial does it (`{{ field|plain_empty_option }}`), so a field
+rendered by hand applies the same filter.
+
+**When the labels do not all fit, the step indicator names one step.** On a
+phone, or in a form of more than four steps, the step being filled in shows
+its label whole; the others keep their number (their name stays in the
+tooltip and in the accessibility tree). Labels cut to their first letters
+name nothing.
 
 ### Visual states
 
@@ -628,9 +719,9 @@ helper is an unfinished field; only a self-evident adornment control
 | --- | --- |
 | Default | Border `--border-light`, surface background. |
 | Hover | Border darkens to `rgba(22,19,18,.22)` (subtle, not aggressive). |
-| Focus | Border `--accent`, glow ring `0 0 0 3px var(--accent-glow)`. |
+| Focus | Border `--accent-text`, soft halo `0 0 0 3px var(--accent-glow)`. |
 | Filled | No special styling: a value is its own signal. |
-| Placeholder | `--text-muted` at 70 % opacity, weight 400 (lighter than the typed value). |
+| Placeholder | `--text-muted` at full opacity, weight 400 (told from a typed value by its tone and weight; a fainter one drops under 4.5:1). |
 | Disabled / readonly | Background `--surface-muted`, text `--text-secondary`. |
 | Invalid | Add Bootstrap `.is-invalid` (red border). Error appears below as `.invalid-feedback.d-block`. |
 
@@ -663,8 +754,14 @@ the user keeps every value.
 For a form too large for one viewport : split it into steps along the
 [field grouping](#field-grouping). Each step is one column of fields,
 short enough to fit without scrolling. The header carries the step
-indicator; the footer carries Back / Next (and Save on the last step).
-Step navigation is HTMX-driven and never loses input on either direction.
+indicator; the footer carries Previous / Next and the action. Moving
+between steps happens in the page and never loses input on either
+direction. A step may open with one sentence saying what it is about.
+
+A step that carries a `key` is also a **section** of the record : it opens
+on its own (`?section=<key>`) from the card of the detail page that shows
+it, as a single-step dialog named after it. Saving it writes its fields
+and leaves the rest of the record untouched.
 
 Order the steps so the most identifying fields come first (Identity), and
 the optional or relational ones come last - a user who abandons after
@@ -730,13 +827,14 @@ fields.
 
 | Position | Style | Action |
 | --- | --- | --- |
-| Left | `btn btn-primary` | **Save** (primary CTA). Carries `<i class="bi bi-check-lg me-1"></i>`. |
-| Right | `btn btn-outline-secondary` | **Cancel** (escape hatch). Always present; dismisses the modal and restores the underlying context. |
+| Left (`me-auto`) | `btn btn-secondary` | **Cancel** (escape hatch). Always present; dismisses the modal and restores the underlying context. |
+| Right | `btn btn-primary` | **Create** on a creation, **Save** on an edit (primary CTA). Carries `<i class="bi bi-check-lg me-1"></i>`. |
 
-On a **multi-step** form, the footer carries **Back** (outline, far left)
-and **Next** (primary, right) on intermediate steps; the last step
-swaps Next for **Save**. Cancel is always reachable. Back never loses
-input.
+On a **multi-step** form the footer gains **Previous** and **Next**, to
+the left of the action. Creating : Next is primary on intermediate steps
+and the last step swaps it for **Create**. Editing : **Save** is there on
+every step and Next is secondary. Cancel is always reachable. Previous
+never loses input.
 
 #### Destructive actions
 
@@ -757,10 +855,14 @@ Create and edit are **two forms**, not one template branching on
 shell, the field anatomy and the footer are shared, so the two read
 identically; only the form class, the endpoint and the title differ.
 
-- Create starts empty, focuses the first field, and may omit audit fields
-  that only exist after a first save (approval, history).
+- Create starts empty, focuses the first field, and asks for **what makes
+  the record exist** : six fields at most, on one screen. A question that
+  cannot have an answer is not asked (the parent of the very first scope).
+  What can wait is filled in on the record page, which lists it.
 - Edit pre-fills from the `ModelForm`. Never repeat a stored value in a
-  placeholder or helper - the user already sees it in the control.
+  placeholder or helper - the user already sees it in the control. The
+  whole form opens from the page header; each card of the page opens its
+  own section.
 - Audit-relevant fields (status, approval, history) stay visible in edit,
   readonly where appropriate. Never silently strip them.
 - The modal title states the action and the object : **New risk** /
@@ -785,10 +887,10 @@ like every other form - never a separate page. The canonical pattern:
   </p>
 {% endblock %}
 {% block modal_form_actions %}
+  <button type="button" class="btn btn-secondary me-auto" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
   <button type="submit" class="btn btn-danger">
     <i class="bi bi-trash me-1" aria-hidden="true"></i>{% trans "Delete permanently" %}
   </button>
-  <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
 {% endblock %}
 ```
 
@@ -800,8 +902,10 @@ Rules:
   risks will be unassigned", "The 3 child sites will move to no parent".
 - Verb on the button: **Delete**, **Archive**, **Remove**, **Reject**.
   Never "OK", "Yes", "Confirm".
-- Destructive primary button on the **left**, Cancel on the right - same
-  order as Save / Cancel; muscle memory wins.
+- Cancel on the **left**, the destructive button on the right - the same
+  order as Cancel / Save; muscle memory wins. The shared shells
+  (`includes/confirm_delete_modal.html`, `includes/confirm_delete_page.html`)
+  already lay this out : extend them rather than writing the footer.
 
 ### Widgets
 
@@ -873,7 +977,9 @@ section. Concrete rules for forms specifically:
 | `Name` (label on a risk form) | `Risk name` |
 | `Required` (help text) | (just the trailing `*`) |
 | `Invalid input` (error) | `Use a date later than the start date.` |
-| `Please fill out this field.` (browser default) | `Enter a name.` |
+| `Please fill out this field.` (browser default) | `Fill in "Name".` |
+| `Name of the scope.` (helper under *Name*) | `For example "Head office" or "The whole company".` |
+| `RTO` (label) | `Recovery time objective (RTO)` |
 | `Saving...` (button while submitting) | The button stays "Save"; the form-wide spinner via `hx-disabled-elt` carries the loading signal. |
 | `Are you sure?` (delete) | `Delete framework "ISO 27001"? 12 requirements and 4 assessments will become orphaned.` |
 | `OK` (button) | `Save`, `Create the risk`, `Approve`, `Delete permanently` |
@@ -903,7 +1009,7 @@ Intentional motion, never decorative. Always honours
 
 ### Reusable animations
 
-Defined in `base.html`, applied via utility classes.
+Defined in `static/css/cairn/08-motion.css`, applied via utility classes.
 
 | Class | Effect | Duration |
 | --- | --- | --- |
@@ -938,13 +1044,30 @@ criteria covered.
 
 | Criterion | How | Level |
 | --- | --- | --- |
-| 1.4.3 Minimum contrast | All palette text/bg pairs are AA, most AAA | AA |
-| 2.4.7 Focus visible | Global `:focus-visible` rule, 2 px accent outline at min 3:1 | AA |
+| 1.4.3 Minimum contrast | Every text token reads at 4.5:1 on every surface in both themes; text uses the ink tokens, never a fill | AA |
+| 1.4.11 Non-text contrast | Focus ring (`--focus-ring`) at 3:1 or more on every surface | AA |
+| 2.1.1 Keyboard | Every acting link has an `href`, every control is a real button; what the mouse does by dragging has a button (dashboard widgets) | A |
+| 2.4.1 Bypass blocks | *Skip to main content* is the first stop of the keyboard | A |
+| 2.4.7 Focus visible | Global `:focus-visible` rule, 2 px neutral ring; a component that draws its own uses the same token | AA |
 | 2.3.3 Reduced motion | Global guard `prefers-reduced-motion: reduce` | AAA |
 | 4.1.3 Status messages | ARIA polite region `#hx-live` announces every HTMX mutation | AA |
-| 4.1.2 Name, Role, Value | Command palette in combobox pattern (role, aria-controls, aria-activedescendant) | A |
+| 4.1.2 Name, Role, Value | Command palette in combobox pattern; every control has an accessible name; a form control in a grid takes its column as `aria-label` | A |
+| 1.3.1 Info and relationships | Named landmarks (sidebar, main navigation, main), one `h1` per page and card titles as `h2` | A |
 | 2.4.4 Link purpose | Descriptive `aria-label` on every icon-only button | A |
-| 2.5.8 Target size | Icon-only buttons at 36×36 px, above the 24×24 minimum | AA |
+| 2.5.8 Target size | Icon-only buttons at 36×36 px, calendar events 24 px tall, above the 24×24 minimum | AA |
+
+### How it is checked
+
+Three layers, from the cheapest to the most faithful (see
+`docs/technical/testing.md`) :
+
+1. **The tokens** : `core/tests/test_contrast.py` recomputes every text /
+   surface ratio from `00-tokens.css` and refuses a fill token used as text.
+2. **The markup of every page** : the interface sweep parses each page for an
+   image without `alt`, a control without a name, a link without `href`, a
+   form control without a label.
+3. **The rendered pages** : `scripts/a11y_audit.py` runs axe-core in a browser
+   on every page of the screenshot set, in both themes, in CI.
 
 ### Commitments
 
@@ -957,6 +1080,11 @@ criteria covered.
   `prefers-reduced-motion: reduce`.
 - The app is fully usable from the keyboard (tab, shift+tab, escape,
   enter, cmd+k for the command palette).
+- A category colour (calendar) is a tint and a marker; the text on it stays
+  in the text colour, so any hue reads in both themes.
+- An opacity is never used to quieten a text : it lowers its contrast
+  unseen. Use `--text-muted`, or a lighter weight where the text sits on a
+  tint (the parent scopes of a scope pill).
 
 ---
 
@@ -968,11 +1096,19 @@ Cairn speaks to professionals who know their craft. The tone is:
   the interface (they are fine in release notes and docs).
 - **Precise**: "Risk assessment" rather than "assessment"; "approved by
   X on DD/MM/YYYY" rather than "validated".
-- **Action-oriented**: buttons describe the action, not the state
-  ("Create a risk" rather than "New").
+- **Action-oriented**: a button names what it does and to what ("New
+  risk", "Save", "Declare an incident"), never a bare word ("New"). The
+  [glossary](Brand-Glossary) gives the verb of each act.
 - **Bilingual by default**: every string is translated to French and
   English. When in doubt, the French follows the ANSSI / CNIL / ISO
   vocabulary ("exigence", "périmètre", "partie intéressée").
+- **One thing, one name**: the [glossary](Brand-Glossary) gives the word for
+  each notion, the acronyms spelled out and the verb of each act. The
+  interface follows it, the application shows it on its *Glossary* page,
+  and a test refuses the spellings it retires.
+- **Plain words first**: the help of a page says what the thing is in one
+  sentence, gives an example, then says what to do. An acronym comes
+  after its words, in brackets, or is not used.
 
 ### To avoid
 
@@ -988,7 +1124,9 @@ Cairn speaks to professionals who know their craft. The tone is:
 | "Oops, something went wrong" | "The record failed to save. Check the highlighted fields." |
 | "Validated ✓" | "Approved by Alice Dupont on 2026-05-30" |
 | "Empty" | "No risk recorded yet. Open an assessment to create one." |
-| "New" | "Create a requirement" |
+| "New" | "New requirement" |
+| "This page presents the selected supplier with its criticality" | "Everything you know about one supplier" |
+| "RTO" as a label | "Recovery time objective (RTO)" |
 
 ---
 

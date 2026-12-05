@@ -14,17 +14,21 @@ Every domain record runs a registered lifecycle. A lifecycle is an ordered set o
 
 The engine is specified in [governance/lifecycle.md](Specs-Governance-Lifecycle); the governance contract is in [governance/workflow.md](Specs-Governance-Workflow).
 
-**30 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
+**36 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
 
 ## Summary
 
 | Lifecycle | Steps | Transitions | Layout | Models |
 | --- | --- | --- | --- | --- |
+| [`acknowledgement_campaign`](#acknowledgement-campaign) | 4 | 4 | graph | `documents.AcknowledgementCampaign` |
 | [`action_plan`](#action-plan) | 10 | 17 | graph | `compliance.ComplianceActionPlan` |
 | [`certificate`](#certificate) | 7 | 7 | graph | `assets.Certificate` |
 | [`compliance_assessment`](#compliance-assessment) | 7 | 8 | graph | `compliance.ComplianceAssessment` |
 | [`contract`](#contract) | 7 | 7 | graph | `assets.Contract` |
-| [`default`](#default) | 4 | 4 | graph | `assets.AssetGroup`, `compliance.Finding`, `compliance.Framework`, `compliance.Requirement`, `context.Activity`, `context.Indicator`, `context.Issue`, `context.Objective`, `context.Role`, `context.Stakeholder`, `context.StakeholderFeedback`, `context.SwotAnalysis`, `incidents.IncidentResponsePlan`, `incidents.ReportingAuthority`, `incidents.ReportingObligationTemplate`, `risks.AttackPathStep`, `risks.AttackTechnique`, `risks.EcosystemStakeholder`, `risks.FearedEvent`, `risks.ISO27005Risk`, `risks.OperationalScenario`, `risks.RiskCriteria`, `risks.RiskSource`, `risks.RiskSourceObjectivePair`, `risks.StrategicScenario`, `risks.TargetedObjective`, `risks.Threat` |
+| [`control`](#control) | 4 | 7 | graph | `controls.Control` |
+| [`control_test`](#control-test) | 3 | 3 | graph | `controls.ControlTest` |
+| [`control_test_run`](#control-test-run) | 4 | 5 | graph | `controls.ControlTestRun` |
+| [`default`](#default) | 4 | 4 | graph | `assets.AssetGroup`, `compliance.Finding`, `compliance.Framework`, `compliance.Requirement`, `context.Activity`, `context.Indicator`, `context.Issue`, `context.Objective`, `context.Role`, `context.Stakeholder`, `context.StakeholderFeedback`, `context.SwotAnalysis`, `incidents.IncidentResponsePlan`, `incidents.ReportingAuthority`, `incidents.ReportingObligationTemplate`, `mcp.McpSkill`, `risks.AttackPathStep`, `risks.AttackTechnique`, `risks.EcosystemStakeholder`, `risks.FearedEvent`, `risks.ISO27005Risk`, `risks.OperationalScenario`, `risks.RiskCriteria`, `risks.RiskSource`, `risks.RiskSourceObjectivePair`, `risks.StrategicScenario`, `risks.TargetedObjective`, `risks.Threat` |
 | [`ebios_baseline_gap`](#ebios-baseline-gap) | 6 | 7 | graph | `risks.BaselineGap` |
 | [`ebios_pacs_measure`](#ebios-pacs-measure) | 7 | 12 | graph | `risks.PACSMeasure` |
 | [`ebios_security_baseline`](#ebios-security-baseline) | 4 | 4 | graph | `risks.SecurityBaseline` |
@@ -37,6 +41,8 @@ The engine is specified in [governance/lifecycle.md](Specs-Governance-Lifecycle)
 | [`incident_notification`](#incident-notification) | 8 | 9 | graph | `incidents.IncidentNotification` |
 | [`management_review`](#management-review) | 7 | 9 | graph | `reports.ManagementReview` |
 | [`personal_data_breach`](#personal-data-breach) | 6 | 9 | graph | `incidents.PersonalDataBreach` |
+| [`policy`](#policy) | 3 | 3 | graph | `documents.Policy` |
+| [`policy_version`](#policy-version) | 4 | 4 | graph | `documents.PolicyVersion` |
 | [`post_incident_review`](#post-incident-review) | 8 | 10 | graph | `incidents.PostIncidentReview` |
 | [`risk`](#risk) | 11 | 16 | graph | `risks.Risk` |
 | [`risk_acceptance`](#risk-acceptance) | 6 | 10 | graph | `risks.RiskAcceptance` |
@@ -50,6 +56,28 @@ The engine is specified in [governance/lifecycle.md](Specs-Governance-Lifecycle)
 | [`trust_center_document_request`](#trust-center-document-request) | 5 | 6 | graph | `trust_center.DocumentRequest` |
 | [`trust_center_publication`](#trust-center-publication) | 4 | 6 | graph | `trust_center.TrustCenterCertification`, `trust_center.TrustCenterDocument`, `trust_center.TrustCenterMeasure`, `trust_center.TrustCenterSubprocessor` |
 | [`vulnerability`](#vulnerability) | 7 | 9 | graph | `risks.Vulnerability` |
+
+## acknowledgement_campaign
+
+Run by `documents.AcknowledgementCampaign`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `running` | Running | intermediate | yes | - | - |
+| `closed` | Closed | intermediate | yes | - | - |
+| `archived` | Archived | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `running` | Launch | - | `approve` | - |
+| `running` | `closed` | Close | - | `update` | - |
+| `closed` | `archived` | Archive | yes | `approve` | - |
+| `draft` | `archived` | Archive | yes | `approve` | - |
 
 ## action_plan
 
@@ -75,20 +103,20 @@ Run by `compliance.ComplianceActionPlan`.
 | From | To | Label | Comment required | Permission | Restricted to roles |
 | --- | --- | --- | --- | --- | --- |
 | `draft` | `new` | Start | - | - | - |
-| `new` | `to_define` | To define | - | - | - |
-| `to_define` | `to_validate` | To validate | - | - | - |
-| `to_validate` | `to_implement` | To implement | - | - | - |
-| `to_validate` | `to_define` | To define | yes | - | - |
-| `to_implement` | `implementation_to_validate` | Implementation to validate | - | - | - |
-| `implementation_to_validate` | `validated` | Validated | - | - | - |
-| `implementation_to_validate` | `to_implement` | To implement | yes | - | - |
-| `validated` | `closed` | Closed | - | - | - |
-| `new` | `cancelled` | Cancelled | - | - | - |
-| `to_define` | `cancelled` | Cancelled | - | - | - |
-| `to_validate` | `cancelled` | Cancelled | - | - | - |
-| `to_implement` | `cancelled` | Cancelled | - | - | - |
-| `implementation_to_validate` | `cancelled` | Cancelled | - | - | - |
-| `validated` | `cancelled` | Cancelled | - | - | - |
+| `new` | `to_define` | To define | - | `update` | - |
+| `to_define` | `to_validate` | To validate | - | `update` | - |
+| `to_validate` | `to_implement` | To implement | - | `validate` | - |
+| `to_validate` | `to_define` | To define | yes | `validate` | - |
+| `to_implement` | `implementation_to_validate` | Implementation to validate | - | `implement` | - |
+| `implementation_to_validate` | `validated` | Validated | - | `validate` | - |
+| `implementation_to_validate` | `to_implement` | To implement | yes | `validate` | - |
+| `validated` | `closed` | Closed | - | `close` | - |
+| `new` | `cancelled` | Cancelled | - | `cancel` | - |
+| `to_define` | `cancelled` | Cancelled | - | `cancel` | - |
+| `to_validate` | `cancelled` | Cancelled | - | `cancel` | - |
+| `to_implement` | `cancelled` | Cancelled | - | `cancel` | - |
+| `implementation_to_validate` | `cancelled` | Cancelled | - | `cancel` | - |
+| `validated` | `cancelled` | Cancelled | - | `cancel` | - |
 | any | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
 
@@ -177,9 +205,77 @@ Run by `assets.Contract`.
 | `active` | `expired` | Expire | - | - | - |
 | any | `archived` | Archive | - | - | - |
 
+## control
+
+Run by `controls.Control`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Proposed | draft | - | - | yes |
+| `planned` | Planned | intermediate | yes | yes | - |
+| `implemented` | Implemented | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `planned` | Plan | - | `approve` | - |
+| `draft` | `implemented` | Declare implemented | - | `approve` | - |
+| `planned` | `implemented` | Declare implemented | - | `approve` | - |
+| `implemented` | `planned` | Back to planned | yes | `update` | - |
+| `planned` | `archived` | Retire | yes | `approve` | - |
+| `implemented` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
+
+## control_test
+
+Run by `controls.ControlTest`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `approve` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
+
+## control_test_run
+
+Run by `controls.ControlTestRun`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | In progress | draft | - | - | yes |
+| `in_review` | In review | intermediate | - | - | - |
+| `validated` | Validated | intermediate | yes | - | - |
+| `archived` | Withdrawn | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `in_review` | Submit for review | - | `update` | - |
+| `in_review` | `draft` | Send back | yes | `approve` | - |
+| `in_review` | `validated` | Validate | - | `approve` | - |
+| `validated` | `archived` | Withdraw | yes | `approve` | - |
+| `draft` | `archived` | Cancel | yes | `update` | - |
+
 ## default
 
-Run by `assets.AssetGroup`, `compliance.Finding`, `compliance.Framework`, `compliance.Requirement`, `context.Activity`, `context.Indicator`, `context.Issue`, `context.Objective`, `context.Role`, `context.Stakeholder`, `context.StakeholderFeedback`, `context.SwotAnalysis`, `incidents.IncidentResponsePlan`, `incidents.ReportingAuthority`, `incidents.ReportingObligationTemplate`, `risks.AttackPathStep`, `risks.AttackTechnique`, `risks.EcosystemStakeholder`, `risks.FearedEvent`, `risks.ISO27005Risk`, `risks.OperationalScenario`, `risks.RiskCriteria`, `risks.RiskSource`, `risks.RiskSourceObjectivePair`, `risks.StrategicScenario`, `risks.TargetedObjective`, `risks.Threat`.
+Run by `assets.AssetGroup`, `compliance.Finding`, `compliance.Framework`, `compliance.Requirement`, `context.Activity`, `context.Indicator`, `context.Issue`, `context.Objective`, `context.Role`, `context.Stakeholder`, `context.StakeholderFeedback`, `context.SwotAnalysis`, `incidents.IncidentResponsePlan`, `incidents.ReportingAuthority`, `incidents.ReportingObligationTemplate`, `mcp.McpSkill`, `risks.AttackPathStep`, `risks.AttackTechnique`, `risks.EcosystemStakeholder`, `risks.FearedEvent`, `risks.ISO27005Risk`, `risks.OperationalScenario`, `risks.RiskCriteria`, `risks.RiskSource`, `risks.RiskSourceObjectivePair`, `risks.StrategicScenario`, `risks.TargetedObjective`, `risks.Threat`.
 
 ### Steps
 
@@ -235,11 +331,11 @@ Run by `risks.PACSMeasure`.
 | Code | Label | Kind | In reports | Linkable | Deletable |
 | --- | --- | --- | --- | --- | --- |
 | `draft` | Draft | draft | - | - | yes |
-| `planned` | Planned | intermediate | yes | - | yes |
-| `in_progress` | In progress | intermediate | yes | - | - |
+| `planned` | Planned | intermediate | yes | yes | yes |
+| `in_progress` | In progress | intermediate | yes | yes | - |
 | `completed` | Completed | archived | yes | - | - |
 | `cancelled` | Cancelled | archived | - | - | - |
-| `overdue` | Overdue | intermediate | yes | - | - |
+| `overdue` | Overdue | intermediate | yes | yes | - |
 | `archived` | Archived | archived | - | - | - |
 
 ### Transitions
@@ -349,8 +445,8 @@ Run by `risks.EbiosWorkshopProgress`.
 | `draft` | `not_started` | Start | - | - | - |
 | `not_started` | `in_progress` | In progress | - | - | - |
 | `in_progress` | `under_review` | Under review | - | - | - |
-| `under_review` | `validated` | Validated | - | - | - |
-| `under_review` | `rejected` | Rejected | yes | - | - |
+| `under_review` | `validated` | Validated | - | `validate` | - |
+| `under_review` | `rejected` | Rejected | yes | `validate` | - |
 | `rejected` | `in_progress` | In progress | - | - | - |
 | any | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
@@ -510,7 +606,7 @@ Run by `reports.ManagementReview`.
 | `draft` | `planned` | Start | - | - | - |
 | `planned` | `in_preparation` | In preparation | - | - | - |
 | `in_preparation` | `held` | Held | - | - | - |
-| `held` | `closed` | Closed | - | - | - |
+| `held` | `closed` | Closed | - | `approve` | - |
 | `planned` | `cancelled` | Cancelled | yes | - | - |
 | `in_preparation` | `cancelled` | Cancelled | yes | - | - |
 | `held` | `cancelled` | Cancelled | yes | - | - |
@@ -545,6 +641,48 @@ Run by `incidents.PersonalDataBreach`.
 | `not_a_breach` | `under_qualification` | Reopen a ruled-out qualification | yes | `approve` | - |
 | any | `archived` | Archive | yes | `approve` | - |
 | `archived` | `draft` | Restore | - | `approve` | - |
+
+## policy
+
+Run by `documents.Policy`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `approve` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
+
+## policy_version
+
+Run by `documents.PolicyVersion`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `in_review` | In review | intermediate | - | - | - |
+| `in_force` | In force | intermediate | yes | yes | - |
+| `archived` | Superseded | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `in_review` | Submit for review | - | `update` | - |
+| `in_review` | `draft` | Send back to draft | yes | `approve` | - |
+| `in_review` | `in_force` | Approve and put in force | - | `approve` | - |
+| `in_force` | `archived` | Withdraw | yes | `approve` | - |
 
 ## post_incident_review
 
@@ -638,7 +776,7 @@ Run by `risks.RiskAcceptance`.
 
 | From | To | Label | Comment required | Permission | Restricted to roles |
 | --- | --- | --- | --- | --- | --- |
-| `draft` | `active` | Start | - | - | - |
+| `draft` | `active` | Start | - | `approve` | - |
 | `active` | `expired` | Expired | - | - | - |
 | `active` | `renewed` | Renewed | - | - | - |
 | `active` | `revoked` | Revoked | - | - | - |
@@ -727,7 +865,7 @@ Run by `context.Scope`.
 | --- | --- | --- | --- | --- | --- |
 | `draft` | `definition` | Start definition | - | - | - |
 | `definition` | `validation` | Submit for validation | - | - | - |
-| `validation` | `in_force` | Put in force | - | - | - |
+| `validation` | `in_force` | Put in force | - | `approve` | - |
 | `in_force` | `review` | Start review | - | - | - |
 | `review` | `in_force` | Complete review | - | - | - |
 | any | `archived` | Archive | - | - | - |

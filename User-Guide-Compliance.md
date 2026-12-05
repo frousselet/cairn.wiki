@@ -14,6 +14,16 @@ Frameworks can be **imported from Excel**, which is how most organisations get
 started : the control set already exists in a spreadsheet, and retyping it is
 both slow and error-prone.
 
+Creating one by hand takes one screen : its name, its abbreviation, what kind of
+text it is, and who answers for it. You land on its page, which lists what it
+still needs (its requirements first) and lets you complete it one card at a
+time : each card has its own *Edit*.
+
+A requirement typed by hand works the same way : where it comes from, how it is
+numbered and what it asks, then its page for whether it applies, who answers
+for it and what it is linked to. Added from the page of a framework, it is
+already on that framework.
+
 Each requirement carries a compliance status from an eleven-value scale, richer
 than compliant / non-compliant because an audit finding is not binary :
 not assessed, evaluated, non-compliant, partially compliant, major
@@ -42,6 +52,12 @@ An assessment is an audit : an assessor, a period, one or more frameworks in
 scope, and a status of its own. It is where requirements get evaluated and
 findings get raised.
 
+Creating one takes one screen : its name, what it measures against, who leads
+it and when. The frameworks and the dates can wait, but not for long : the
+assessment cannot be planned without them, and its page says so, with a link
+that opens the right card. Once the assessment is in progress, what it was
+planned as can no longer be edited.
+
 The assessment detail page is one of the few in Cairn that uses tabs, because
 Planning, Findings and History are genuinely distinct modes of working rather
 than sections of one page.
@@ -63,6 +79,11 @@ the same kind of object with the same lifecycle, and keeping them in one place
 is what lets you answer "what is open against us" in one screen rather than
 three.
 
+Raising one takes four answers : how it came to light, what kind of finding it
+is, what was noticed, and the requirements it was noticed against. Its page
+then takes what is recommended, lists the action plans that correct it, and
+waits for the last word.
+
 Each nonconformity carries its corrective action and, crucially, an
 **effectiveness verdict** : did the correction actually work. A corrective
 action with no verification is a closed ticket, not a closed nonconformity.
@@ -76,8 +97,11 @@ The remediation backlog, and one plan in detail:
 ![An action plan](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/action-plan-detail.png)
 
 The remediation work, linked to the requirements it addresses. An action plan
-has an owner, a priority, a target date, a gap description and a remediation
-plan.
+is created with what is to be done, who answers for it, a priority and a target
+date. Its page then asks for the rest : the gap it closes and the remediation
+plan, which must both be written before the plan is submitted for validation,
+then who does the work and what the plan answers (a risk, a finding, a
+requirement).
 
 It runs a longer lifecycle than most records, because remediation has real
 stages : new, to define, to validate, to implement, implementation to validate,

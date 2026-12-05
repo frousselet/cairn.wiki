@@ -23,8 +23,8 @@ Declared in code, assigned per model, governed by flags:
 
 - **`Step`** : `code`, translatable `label`, UI `tone` (badge colour), `kind`
   (`StepKind.DRAFT` - the single entry; `StepKind.INTERMEDIATE`; `StepKind.ARCHIVED`
-  - the detached exit shown on the stepper's single line but separated by a gap with
-  no connector to the main flow), and the governance flags:
+  - the detached exit, shown apart on the right of the lifecycle bar, with no
+  connector to the main flow), and the governance flags:
   - `counts_in_reports` - included in reports, KPIs, the calendar and exports;
   - `linkable` - may be targeted by a new link;
   - `deletable` - may be deleted.
@@ -105,7 +105,7 @@ steps that keep their governance flags and lead into the Archived exit.
 
 | Lifecycle | Model | Highlights |
 |---|---|---|
-| `action_plan` | compliance.ComplianceActionPlan | 8 steps; refusals require a comment; per-step permissions (`update`, `validate`, `implement`, `close`, `cancel`); `to_implement` / `implementation_to_validate` / `validated` linkable; `new` / `to_define` deletable; transitions logged in `ActionPlanTransition` |
+| `action_plan` | compliance.ComplianceActionPlan | 8 steps; refusals require a comment; per-step permissions (`update`, `validate`, `implement`, `close`, `cancel`), named by the lifecycle from `ACTION_PLAN_TRANSITION_PERMISSIONS`; `to_implement` / `implementation_to_validate` / `validated` linkable; `new` / `to_define` deletable; transitions logged in `ActionPlanTransition` |
 | `compliance_assessment` | compliance.ComplianceAssessment | only `draft` deletable; `cancelled` leaves reports / the calendar; EVALUATED-results reset on completion preserved |
 | `management_review` | reports.ManagementReview | closure (`held -> closed`) carries `.approve`; cancellation requires a comment; `can_close()` preconditions and the closure snapshot preserved |
 | `essential_asset` / `support_asset` | assets | natural ITAM progressions; decommissioned / disposed not linkable (RS-04) and not deletable; every step stays reportable (audit history) |
@@ -114,7 +114,7 @@ steps that keep their governance flags and lead into the Archived exit.
 | `risk_acceptance` | risks.RiskAcceptance | renewal cycle; `revoked` terminal; every step reportable (audit trail) |
 | `vulnerability` | risks.Vulnerability | direct false-positive closure |
 | `risk_assessment` | risks.RiskAssessment | rework loop from `completed`; `validated_by` stamp on validation |
-| `ebios_workshop` | risks (EBIOS) | review verdicts; rejection requires a comment; rework loop |
+| `ebios_workshop` | risks (EBIOS) | review verdicts (`under_review -> validated`, `under_review -> rejected`) carry `.validate`; rejection requires a comment; rework loop |
 | `ebios_study_framework`, `ebios_security_baseline`, `ebios_summary`, `ebios_baseline_gap`, `ebios_pacs_measure` | risks (EBIOS) | natural deliverable progressions |
 | `scope` / `site` | context | perimeter / location flows on the directed-graph layout; `in_force` + `review` (scope) and `operational` + `review` (site) count in reports |
 | `publication` / `document_request` | trust_center | publishing gated by the trust-center permission |
@@ -154,7 +154,35 @@ Decisions recorded during the rollout:
   `email_notifications` opt-out) + a per-user WebSocket badge push
   (`/ws/notifications/`).
 - **RG-LC-07** : each transition requires its declared permission action, resolved
-  against the entity's `module.feature` namespace.
+  against the entity's `module.feature` namespace. A transition that declares no
+  permission and is restricted to no role or user requires the permission to
+  change the record (`.update`, or `.approve` which implies it) : no transition
+  is open to a reader, on the web endpoint, the REST API or the MCP tools. A
+  permission stricter than `.update` is declared on the transition, never
+  checked by a dedicated view alone : the generic endpoint and the generic MCP
+  tools would perform the move without it. A lifecycle step written directly
+  by an MCP create or update tool (`status`, for an import) asks for the
+  permission of the transition that leads to it; when no transition leads
+  there from the previous step, it is refused only if every transition into
+  the step is one the caller may not perform.
+- **RG-LC-10 (completeness)** : a model may declare what it needs before its
+  lifecycle lets it through (`COMPLETENESS`, `core/completeness.py`) : a list of
+  requirements, each *blocking* or *advised*, and the steps that wait for the
+  blocking ones (`before`). The transition service refuses a transition to one
+  of those steps while a blocking requirement is missing
+  (`DomainRefusalError`), whatever the surface, and the refusal names the step
+  and what remains to be done. It is checked once the move is known to be legal
+  and allowed : a caller who may not perform it is told so, not what the record
+  lacks. The rule holds each time the step is entered,
+  including when a record comes back to it from a review. A record already
+  standing on such a step is not moved : its page says what it lacks. This is
+  what lets a record be created with few fields
+  (see the [usability standard](SDK-Usability-Standard)) without
+  lowering what an authoritative record is worth. A lifecycle state written
+  directly by the MCP create, update and batch tools (`status`, kept for
+  imports) is held to the same rule : the write is rolled back and answers
+  with what remains to be done. Declared so far : scopes
+  (RS-08 of module 1) and essential assets (RS-10 of module 2).
 
 ## Surfaces
 
@@ -171,11 +199,17 @@ Decisions recorded during the rollout:
   `reject_trust_center_document_request`).
 - **UI** : every detail page renders the generic stepper
   (`includes/lifecycle_stepper.html`, context built by
-  `accounts.mixins.LifecycleStepperMixin`) - a single centred line drawn directly on
-  the page background (no card) holding the main flow pills and the archived off-ramp
-  (detached, no connector); cyclic lifecycles use the directed-graph layout. Both the
-  forward next step and an allowed backward move are **clickable pills**, with the
-  shared comment modal gated by each transition's `requires_comment`. Transitions post
+  `accounts.mixins.LifecycleStepperMixin`) as the **lifecycle bar** : one line
+  holding the steps of the path the record is on (completed, current as its status
+  badge, ahead), the exits apart on the right, and a toggle opening the full
+  directed graph underneath. The path is read from the schema, not from the
+  declaration order : a step is completed when the current one is reachable from it
+  along forward transitions, so a branch that was not taken is left off the bar (the
+  graph still shows it). A step the user may move to is a **button carrying the
+  transition's label** : highlighted for a forward move, quiet for a way back or an
+  exit, with the shared comment modal gated by each transition's `requires_comment`.
+  A lifecycle longer than six steps folds its completed steps to their tick, and a
+  line that still does not fit scrolls inside the bar. Transitions post
   to `workflow:transition` (`/workflow/<app>/<model>/<pk>/transition/`, validated-referer
   redirect) or to the entity's bespoke endpoint (`lifecycle_transition_url_name`).
   State badges render via `{% workflow_badge obj %}` (`helpers.templatetags.workflow_tags`).

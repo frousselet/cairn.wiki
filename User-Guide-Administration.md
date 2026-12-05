@@ -49,6 +49,11 @@ The complete catalogue is in the
 Custom groups are the normal case for a real organisation. Start from the
 shipped group closest to the role and adjust.
 
+On a group's page the permissions are listed module by module. Each module is
+a line showing how many of its permissions the group holds (`12 / 40`); open
+it to read or change them, by cell, by row, by column or all at once, or use
+*Expand all*. Saving applies the whole matrix, whatever is open.
+
 ## Lifecycles
 
 ![The lifecycle editor](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/lifecycles.png)
@@ -60,6 +65,34 @@ permission gates a transition.
 Treat this as a governance change rather than a settings change. Adding a step
 changes what "validated" means for every existing record of that type. See
 [how records move](User-Guide-Lifecycles).
+
+## Agent skills
+
+Administration -> Agent skills holds the procedures of your organization written
+for the AI assistants connected to Cairn over MCP : how you onboard a supplier,
+who approves a risk acceptance, what to check before closing an incident. An
+assistant reads a skill the way a newcomer reads a procedure, and follows it
+with the tools it names.
+
+1. **Create the skill** with its name (lowercase words joined by hyphens, for
+   example `supplier-onboarding`) and its description : what it does and when an
+   assistant should use it. The description is all an assistant reads before
+   it chooses the skill.
+2. **Write its instructions** on its page, in Markdown : the steps, the tools to
+   call at each one, what to ask the user.
+3. **Submit it, then validate it.** Only a validated skill is served : what it
+   says becomes instructions for the assistants, so someone holding the
+   approval permission reads it first. Once validated, a connected assistant
+   lists it beside the skills Cairn ships, and its client asks the user to
+   approve the new version.
+4. **Editing a validated skill sends it back to draft** : the assistants stop
+   reading it until it is validated again, so what they read is always what
+   was approved.
+
+Cairn ships skills of its own (how to work with Cairn, an ISO 27005 risk
+analysis, a compliance assessment), listed at the bottom of the register. A
+skill of yours that bears the same name **replaces** it for the whole instance
+while it is validated; archiving yours brings the shipped one back.
 
 ## Tags
 

@@ -25,6 +25,7 @@ The cost of the decision is real and is stated here rather than buried : it chan
 | `assessment` | relation | FK -> [ComplianceAssessment](Specs-M3-Compliance-Compliance-Assessment), **optional**, `SET_NULL` | **Changed.** Was required with `CASCADE`. Now nullable, so a nonconformity can exist without a fabricated audit, and `SET_NULL`, so deleting an audit no longer destroys the nonconformities it raised. Reverse accessor `findings`. |
 | `source` | enum | required, default `audit` | **New.** `FindingSource` : what surfaced the nonconformity. The default keeps every pre-existing row semantically unchanged. |
 | `incident` | relation | FK -> [Incident](Specs-M6-Incidents-Incident), optional, `SET_NULL` | **New.** Set when `source = incident`. Reverse accessor `findings`. Note that `findings` now denotes different things on `User`, `ComplianceAssessment`, `Requirement` and `Incident`; that is legal but worth knowing when reading code. |
+| `control_test_run` | relation | FK -> [ControlTestRun](Specs-M8-Controls-Control-Test-Run), optional, `SET_NULL` | Set when `source = control_test`, by the "Raise a finding" action (RG-CTL-16). Reverse accessor `findings`. |
 | `finding_type` | enum | required | `FindingType` : `major_nc`, `minor_nc`, `observation`, `improvement`, `strength`. Drives the reference prefix and the severity ordering. |
 | `description` | text | required | The nonconformity itself : what was observed, against what requirement |
 | `recommendation` | text | optional, blank default | Recommended treatment. Labelled *Auditor recommendation*; the label is now source-neutral in the UI. |
@@ -46,6 +47,7 @@ Inherited from `BaseModel` : `workflow_state` (default 4-state lifecycle, unchan
 | `management_review` | Management review |
 | `monitoring` | Monitoring |
 | `complaint` | Complaint |
+| `control_test` | Control test |
 
 `Audit` and `Monitoring` and `Complaint` already exist as bare `msgid`s in the catalogue, so these labels are declared with `pgettext_lazy("finding source", ...)` and a matching `msgctxt`.
 
@@ -57,6 +59,33 @@ Inherited from `BaseModel` : `workflow_state` (default 4-state lifecycle, unchan
 | `partially_effective` | Partially effective |
 | `not_effective` | Not effective |
 
+## Creation, completion, completeness
+
+A finding follows the [usability standard](SDK-Usability-Standard).
+
+**In an audit**, a finding is noted in one dialog of five fields (type,
+requirements, finding, recommendation, evidence) : it was two steps.
+
+**From the register**, raising a nonconformity asks how it came to light, what
+kind of finding it is, what was noticed and the requirements it was noticed
+against. The source and the type are decisions : the form opens on no answer
+and requires one (rule F8; the model default, `audit`, cannot even be recorded
+from the register). The user lands on the page of the new nonconformity.
+
+**The page** lists what would make the record useful, then shows a card per
+section of its form, each with its own *Edit* : nonconformity (source, type,
+finding, requirements), treatment (recommendation, evidence presented) and
+effectiveness (verdict, date, reviewer). It also lists the action plans that
+correct it, which it did not show.
+
+| Requirement | Met when | Blocking |
+| --- | --- | --- |
+| Link the related requirements | It has a requirement | no |
+| Fill in the recommendation | `recommendation` holds a text, or the finding is a strength | no |
+
+Nothing holds its lifecycle back. The REST API returns the list in
+`completeness` on a single finding, and the MCP `get_finding` tool as well.
+
 ## Why effectiveness is a field here and not a state elsewhere
 
 [ComplianceActionPlan](Specs-M3-Compliance-Compliance-Action-Plan) runs a 7-state Kanban lifecycle that ends at *Done*. *Done* proves an action was **implemented**. It says nothing about whether the nonconformity stopped recurring, which is exactly what clause 10.2 d) *review the effectiveness of any corrective action taken* asks. Adding an eighth state to the action plan would answer it for action plans only, and a nonconformity can be closed by several action plans or by none. The verdict therefore belongs to the nonconformity.
@@ -65,7 +94,7 @@ Inherited from `BaseModel` : `workflow_state` (default 4-state lifecycle, unchan
 
 | ID | Rule |
 |---|---|
-| RG-FND-01 | `assessment` is optional. A `Finding` with `source = audit` and no assessment is a data error, not a supported state : `clean()` requires an assessment when `source == audit`. |
+| RG-FND-01 | `assessment` is optional. A `Finding` with `source = audit` and no assessment is a data error, not a supported state : `clean()` requires an assessment when `source == audit`. The register form carries no audit field, so it only offers the `Audit` source for a finding that already has its audit (edited from the register) : an audit finding is raised from inside its assessment. |
 | RG-FND-02 | `assessor` is required when `source == audit` and optional otherwise, enforced in `clean()`. The column stays non-null-constrained at database level only in the sense that existing rows are unaffected; the field itself becomes `null=True`. |
 | RG-FND-03 | Deleting a [ComplianceAssessment](Specs-M3-Compliance-Compliance-Assessment) no longer deletes its findings : the FK is `SET_NULL`. A nonconformity survives the audit that raised it, which is the point of a register. |
 | RG-FND-04 | `ComplianceAssessment.apply_findings_to_results()` and the assessment's own scoring iterate the reverse accessor `self.findings`, which by construction never yields a null-assessment row. Incident-born nonconformities therefore never leak into audit-scoped scoring, with no filter to remember and no null guard to write. |
@@ -88,10 +117,13 @@ This is the part to read before merging.
 
 ### REST
 
-- `GET /api/v1/compliance/findings/` : list, filters `assessment`, `source`, `incident`, `finding_type`, `effectiveness_verdict`, `workflow_state`
-- `POST /api/v1/compliance/findings/` : create
-- `GET|PATCH|DELETE /api/v1/compliance/findings/{id}/` : retrieve, update, delete
-- `GET /api/v1/compliance/findings/{id}/history/` : audit trail
+The findings of an audit are served under their assessment (`compliance.api.views.FindingViewSet`, permission feature `compliance.finding`, scopes read through the assessment) :
+
+- `GET /api/v1/compliance/assessments/{assessment_id}/findings/` : list the findings of the assessment, filters `source`, `finding_type`, `control_test_run_id`, `effectiveness_verdict`
+- `POST /api/v1/compliance/assessments/{assessment_id}/findings/` : create a finding in the assessment, the caller recorded as its assessor
+- `GET|PUT|PATCH|DELETE /api/v1/compliance/assessments/{assessment_id}/findings/{id}/` : retrieve, update, delete
+
+There is no standalone `/api/v1/compliance/findings/` route and no REST history route for a finding : a nonconformity raised outside an audit (by an incident, a management review, a complaint) is reached on the web register and through the MCP tools below. A control test run raises its finding through `POST /api/v1/controls/runs/{id}/raise-finding/`.
 
 ### MCP
 
@@ -107,6 +139,8 @@ This is the part to read before merging.
 | `compliance.finding.delete` | Delete a nonconformity while its lifecycle step allows it |
 
 The six system roles receive these through the existing suffix lambdas in `accounts/constants.py`, unchanged.
+
+**Scopes.** A finding is filed under the scopes of whichever parent raised it : its assessment (`scope_parent_lookup = "assessment__scopes"`), or, through `scope_parent_alternates`, its incident (`incident__scopes`) or its control test run (`control_test_run__test__control__scopes`). A reader restricted to some scopes sees the findings reachable through any of these parents in those scopes, plus the findings with no parent at all (`scope_parent_optional`). Before v0.37.0 an incident-born nonconformity was visible to every finding reader whatever their scopes.
 
 ## References
 

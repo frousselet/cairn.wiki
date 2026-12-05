@@ -70,6 +70,32 @@ Terse, and strictly so:
   A feature that only exists as of this release was never in a prior state to
   change. Fold the detail into the `Added` entry.
 
+## Dependencies
+
+What is installed, everywhere, is `requirements.txt` : every distribution at an
+exact version, with its hashes. It is compiled from `requirements.in`, which
+lists only what the project depends on directly.
+
+- **To add or remove a dependency**, edit `requirements.in`, add it to the
+  registry in `core/dependencies.py`, then recompile :
+  `uvx --python 3.14 --from pip-tools pip-compile --generate-hashes --strip-extras --output-file requirements.txt requirements.in`
+  (or `pip-compile` with the same options from an environment that has
+  `pip-tools`). Existing pins are kept, so the diff shows the new distribution
+  and what it brings.
+- **Updates arrive by pull request.** Dependabot (`.github/dependabot.yml`)
+  recompiles the file every Monday and proposes the result as one pull request,
+  labelled `ci:postgres` so the suite also runs on PostgreSQL. It does the same
+  for the Python patch releases of the image and for the GitHub Actions. A
+  security advisory on a pinned version gets its own pull request without
+  waiting for Monday. To take updates by hand, add `--upgrade` to the command
+  above.
+- **Django stays on its LTS line.** `requirements.in` constrains it to 5.2.x,
+  Dependabot is told to ignore anything above, and a test fails if the compiled
+  file leaves the line. Moving to the next LTS (6.2) is an upgrade of its own,
+  with its release notes read and its deprecations handled.
+- **Python.** The image, CI and `mise.toml` name the same version. Change the
+  three together.
+
 ## Issues and pull requests
 
 Both go through the templates in `.github/`. An issue is filed through
@@ -83,6 +109,12 @@ Titles and descriptions are written in English.
 When a pull request carries a checklist, comment the progress on it at each
 commit and tick the items as they land. That is the standard way of working, not
 a courtesy for large changes only.
+
+The PostgreSQL test job does not run on every pull request (it takes about
+twelve minutes). Give the pull request the **`ci:postgres`** label, or run the
+*Tests* workflow by hand on the branch, when the change touches a migration, a
+raw query, or anything that groups, orders or compares in the database. It
+always runs on `main`.
 
 ## Style
 

@@ -1,6 +1,6 @@
 # Installation
 
-Cairn runs as a Docker stack: the Django application (ASGI/Uvicorn), PostgreSQL 16 and Redis 7 (real-time features). For local development and debugging, it can also run in pure Python with no Docker (see [Option 3](#option-3--run-in-pure-python-for-debugging-mise)).
+Cairn runs as a Docker stack: the Django application (ASGI/Uvicorn), PostgreSQL 18 and Redis 8 (real-time features). For local development and debugging, it can also run in pure Python with no Docker (see [Option 3](#option-3--run-in-pure-python-for-debugging-mise)).
 
 ## Prerequisites
 
@@ -38,10 +38,21 @@ services:
     image: frousselet/cairn:latest
     ports:
       - "8000:8000"
+    volumes:
+      # Uploaded files (evidence, documents, logos). Without this volume they
+      # live in the container and are lost the next time it is recreated.
+      - media_data:/app/media
+      # Where `manage.py backup` writes its archives : a directory of the host,
+      # to be copied off the machine (see Operations, Backups).
+      - ./backups:/app/backups
     environment:
-      SECRET_KEY: change-me-to-a-random-secret-key
-      DEBUG: "False"
+      # Required : a long random value of your own. Cairn refuses to start
+      # with a placeholder. python -c "import secrets; print(secrets.token_urlsafe(64))"
+      SECRET_KEY: "<paste your own random value>"
       ALLOWED_HOSTS: localhost,127.0.0.1
+      # Maps are off until you name a tile provider : the reader's browser
+      # fetches the tiles from it. See Configuration, Maps.
+      # MAP_TILE_URL: "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       POSTGRES_DB: open_grc
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -56,7 +67,7 @@ services:
         condition: service_healthy
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     ports:
       - "6379:6379"
     healthcheck:
@@ -66,9 +77,9 @@ services:
       retries: 5
 
   db:
-    image: postgres:16
+    image: postgres:18
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     environment:
       POSTGRES_DB: open_grc
       POSTGRES_USER: postgres
@@ -81,7 +92,36 @@ services:
 
 volumes:
   postgres_data:
+  media_data:
 ```
+
+Five things about this file are not optional.
+
+- **`SECRET_KEY`** must be your own. `DEBUG` is off unless you turn it on, and
+  with it off Cairn refuses to start on a placeholder key.
+- **The `media_data` volume** holds every uploaded file : audit evidence,
+  document versions, incident artefacts. A deployment without it loses them
+  when the container is recreated, which is what every upgrade does.
+- **It is meant to be reached over HTTPS.** Session cookies are only sent over
+  an encrypted connection, so put a reverse proxy terminating TLS in front of
+  it. `http://localhost:8000` works for a first look in Chrome and Firefox,
+  which treat localhost as secure. See
+  [Configuration](Technical-Configuration#https-hardening).
+- **Backups are yours to schedule.** `docker compose exec web python manage.py
+  backup` writes the database and the uploaded files into one verified archive
+  under `./backups`; nothing runs it for you. See
+  [Operations](Technical-Operations#backups).
+- **The PostgreSQL major version is fixed** (`postgres:18`), on purpose. A new
+  major cannot read the previous one's data directory, so moving to it is a
+  dump and a restore, never a side effect of `docker compose pull`. An
+  installation created on PostgreSQL 16 stays on `postgres:16` (with its
+  `postgres_data:/var/lib/postgresql/data` mount) until you migrate it.
+
+The container starts as root only to hand the media and static directories to
+the unprivileged `cairn` account (uid 1000), then runs everything, the web
+workers included, as that account. A media volume written by an earlier,
+root-running image is handed over on first start. To run as another account,
+set `user:` on the service : the container then runs as given.
 
 Then start the stack:
 
@@ -99,7 +139,7 @@ the interface.
 
 For local development and step-by-step debugging, you can run the whole stack in pure Python, with no Docker and no external service. The dev settings module `core.settings_local` replaces PostgreSQL with a file-based SQLite database (`db.sqlite3`) and Redis with an in-memory channel layer, so nothing needs to be installed or started on the side.
 
-Python is managed by [mise](https://mise.jdx.dev/), pinned in [`mise.toml`](../../mise.toml) (`python = "latest"`).
+Python is managed by [mise](https://mise.jdx.dev/), pinned in [`mise.toml`](../../mise.toml) to the version the image and CI run (`python = "3.14"`). Any Python from 3.12 up installs the same locked dependencies.
 
 ### One command, on a throwaway sandbox
 
@@ -145,7 +185,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Point the VS Code Python extension at the mise-managed interpreter (`Python: Select Interpreter` → `${env:HOME}/.local/share/mise/installs/python/latest/bin/python`); debugpy and the tasks then use it via `${command:python.interpreterPath}`.
+Point the VS Code Python extension at the mise-managed interpreter (`Python: Select Interpreter` → `${env:HOME}/.local/share/mise/installs/python/3.14/bin/python`); debugpy and the tasks then use it via `${command:python.interpreterPath}`.
 
 ### Start the application
 
@@ -199,7 +239,7 @@ The repository ships ready-to-use VS Code configurations:
   - **stack: compile messages** : recompiles the `.po` -> `.mo` translation catalogs on demand (after editing a `locale/*.po` file).
   - **stack: createsuperuser** : creates an additional superuser interactively.
 
-To start from a clean dataset, delete `db.sqlite3` and run the bootstrap task again.
+To start from a clean dataset, delete `db.sqlite3` and run the bootstrap task again. To keep your dataset and work on a throwaway copy instead (a crawl, the accessibility audit), point `SQLITE_PATH` at another file : the local settings use it in place of `db.sqlite3` (see [testing](Technical-Testing#accessibility) for building such a database in seconds).
 
 ## Demo data (optional)
 
@@ -229,7 +269,7 @@ Other backends are configured the same way: `openai` for OpenAI (ChatGPT) or any
 
 ## Scheduled lifecycle commands
 
-Two management commands keep the risk register in sync with time and are intended to be run **once a day** by a cron job (host or container side):
+Four management commands keep the risk, documents and controls registers in sync with time and are intended to be run **once a day** by a cron job (host or container side):
 
 ```bash
 # Set RiskAcceptance.status = EXPIRED for any active acceptance past its
@@ -240,14 +280,26 @@ docker compose exec web python manage.py expire_risk_acceptances
 # Set RiskTreatmentPlan.status = OVERDUE for any in-flight plan whose
 # target_date has passed (skips COMPLETED, CANCELLED and already-OVERDUE).
 docker compose exec web python manage.py mark_overdue_treatment_plans
+
+# Remind document owners of reviews due within 30 days or overdue, and the
+# addressees of pending acknowledgements 7 days before a campaign's due date
+# and the day after it. Each reminder is sent once.
+docker compose exec web python manage.py documents_sweep
+
+# Remind testers (and control owners) of control tests due within 14 days,
+# once per cycle, and of overdue tests once then weekly; recompute the derived
+# effectiveness of every planned or implemented control.
+docker compose exec web python manage.py controls_sweep
 ```
 
-Both accept `--dry-run` to preview changes. A typical host cron entry:
+All four accept `--dry-run` to preview changes. A typical host cron entry:
 
 ```cron
 # /etc/cron.d/cairn-lifecycle
 15 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py expire_risk_acceptances
 20 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py mark_overdue_treatment_plans
+22 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py documents_sweep
+23 2 * * * cd /opt/cairn && docker compose exec -T web python manage.py controls_sweep
 ```
 
 If the **semantic search** of the Ask Cairn assistant is enabled (`AI_ASSISTANT_SEMANTIC_ENABLED`), schedule the index refresh the same way. The command is idempotent (it only re-embeds changed requirements and prunes deleted ones), so a daily run is cheap. The index is also refreshed automatically when the app starts, a deleted requirement is pruned immediately, and an administrator can force a refresh from the **Administration -> Semantic index** page; the daily cron is the reliable, self-healing backstop.

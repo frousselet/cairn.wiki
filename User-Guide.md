@@ -26,6 +26,8 @@ exact rules an entity is held to, that is the
 | [Organisational context](User-Guide-Organisational-Context) | Scopes, issues, stakeholders, objectives, SWOT, roles, activities, indicators |
 | [Assets and suppliers](User-Guide-Assets) | Essential and support assets, CIA valuation, dependencies, SPOF, suppliers, contracts, certificates |
 | [Compliance](User-Guide-Compliance) | Frameworks, requirements, assessments, findings, nonconformities, action plans |
+| [Controls](User-Guide-Controls) | Security controls, their tests and runs, derived effectiveness, evidence, findings from failed tests |
+| [Documents](User-Guide-Documents) | Policies and procedures, versions in force, review cycle, acknowledgement campaigns |
 | [Risks](User-Guide-Risks) | ISO 27005 and EBIOS RM assessments, the register, treatment, acceptance |
 | [Incidents](User-Guide-Incidents) | Events, incidents, evidence, statutory notifications, breaches, post-incident reviews |
 | [Trust Center](User-Guide-Trust-Center) | Publishing your security posture, and handling document requests |

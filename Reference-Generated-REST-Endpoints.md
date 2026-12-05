@@ -6,24 +6,28 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](Reference-REST-API); the field-level contract of each resource is in its [specification](Specs).
 
-**429 routes** are published across **22 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**478 routes** are published across **26 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
 | Group | Routes |
 | --- | --- |
 | [`access-logs`](#access-logs) | 2 |
+| [`accessibility`](#accessibility) | 1 |
 | [`assets`](#assets) | 68 |
 | [`assistant`](#assistant) | 7 |
 | [`auth`](#auth) | 4 |
 | [`company-settings`](#company-settings) | 1 |
 | [`compliance`](#compliance) | 36 |
 | [`context`](#context) | 68 |
+| [`controls`](#controls) | 18 |
 | [`dashboard-layout`](#dashboard-layout) | 1 |
 | [`dependencies`](#dependencies) | 1 |
+| [`documents`](#documents) | 24 |
+| [`glossary`](#glossary) | 1 |
 | [`groups`](#groups) | 4 |
 | [`incidents`](#incidents) | 68 |
-| [`mcp`](#mcp) | 1 |
+| [`mcp`](#mcp) | 6 |
 | [`notifications`](#notifications) | 5 |
 | [`oauth`](#oauth) | 4 |
 | [`permissions`](#permissions) | 3 |
@@ -41,6 +45,12 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | --- | --- | --- | --- |
 | `/api/v1/access-logs/` | GET | `accounts.api.views.AccessLogViewSet` | `access-log-list` |
 | `/api/v1/access-logs/<pk>/` | GET | `accounts.api.views.AccessLogViewSet` | `access-log-detail` |
+
+## accessibility
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/accessibility/` | GET, OPTIONS | `accounts.api.views.AccessibilityAPIView` | `api-accessibility` |
 
 ## assets
 
@@ -256,6 +266,29 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/context/tags/` | GET, POST | `context.api.views.TagViewSet` | `tag-list` |
 | `/api/v1/context/tags/<pk>/` | DELETE, GET, PATCH, PUT | `context.api.views.TagViewSet` | `tag-detail` |
 
+## controls
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/controls/` | GET, OPTIONS | `rest_framework.routers.APIRootView` | `api-root` |
+| `/api/v1/controls/controls/` | GET, POST | `controls.api.views.ControlViewSet` | `control-list` |
+| `/api/v1/controls/controls/<pk>/` | DELETE, GET, PATCH, PUT | `controls.api.views.ControlViewSet` | `control-detail` |
+| `/api/v1/controls/controls/<pk>/history/` | GET | `controls.api.views.ControlViewSet` | `control-history` |
+| `/api/v1/controls/controls/<pk>/transition/` | GET, POST | `controls.api.views.ControlViewSet` | `control-transition` |
+| `/api/v1/controls/controls/batch/` | POST | `controls.api.views.ControlViewSet` | `control-batch-create` |
+| `/api/v1/controls/controls/from-requirements/` | POST | `controls.api.views.ControlViewSet` | `control-from-requirements` |
+| `/api/v1/controls/runs/` | GET, POST | `controls.api.views.ControlTestRunViewSet` | `controltestrun-list` |
+| `/api/v1/controls/runs/<pk>/` | DELETE, GET, PATCH, PUT | `controls.api.views.ControlTestRunViewSet` | `controltestrun-detail` |
+| `/api/v1/controls/runs/<pk>/history/` | GET | `controls.api.views.ControlTestRunViewSet` | `controltestrun-history` |
+| `/api/v1/controls/runs/<pk>/raise-finding/` | POST | `controls.api.views.ControlTestRunViewSet` | `controltestrun-raise-finding` |
+| `/api/v1/controls/runs/<pk>/transition/` | GET, POST | `controls.api.views.ControlTestRunViewSet` | `controltestrun-transition` |
+| `/api/v1/controls/runs/batch/` | POST | `controls.api.views.ControlTestRunViewSet` | `controltestrun-batch-create` |
+| `/api/v1/controls/tests/` | GET, POST | `controls.api.views.ControlTestViewSet` | `controltest-list` |
+| `/api/v1/controls/tests/<pk>/` | DELETE, GET, PATCH, PUT | `controls.api.views.ControlTestViewSet` | `controltest-detail` |
+| `/api/v1/controls/tests/<pk>/history/` | GET | `controls.api.views.ControlTestViewSet` | `controltest-history` |
+| `/api/v1/controls/tests/<pk>/transition/` | GET, POST | `controls.api.views.ControlTestViewSet` | `controltest-transition` |
+| `/api/v1/controls/tests/batch/` | POST | `controls.api.views.ControlTestViewSet` | `controltest-batch-create` |
+
 ## dashboard-layout
 
 | Path | Methods | View | URL name |
@@ -267,6 +300,41 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | Path | Methods | View | URL name |
 | --- | --- | --- | --- |
 | `/api/v1/dependencies/` | GET, OPTIONS | `accounts.api.views.DependenciesAPIView` | `api-dependencies` |
+
+## documents
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/documents/` | GET, OPTIONS | `rest_framework.routers.APIRootView` | `api-root` |
+| `/api/v1/documents/acknowledgement-campaigns/` | GET, POST | `documents.api.views.AcknowledgementCampaignViewSet` | `acknowledgementcampaign-list` |
+| `/api/v1/documents/acknowledgement-campaigns/<pk>/` | DELETE, GET, PATCH, PUT | `documents.api.views.AcknowledgementCampaignViewSet` | `acknowledgementcampaign-detail` |
+| `/api/v1/documents/acknowledgement-campaigns/<pk>/add-newcomers/` | POST | `documents.api.views.AcknowledgementCampaignViewSet` | `acknowledgementcampaign-add-newcomers` |
+| `/api/v1/documents/acknowledgement-campaigns/<pk>/history/` | GET | `documents.api.views.AcknowledgementCampaignViewSet` | `acknowledgementcampaign-history` |
+| `/api/v1/documents/acknowledgement-campaigns/<pk>/transition/` | GET, POST | `documents.api.views.AcknowledgementCampaignViewSet` | `acknowledgementcampaign-transition` |
+| `/api/v1/documents/acknowledgement-campaigns/batch/` | POST | `documents.api.views.AcknowledgementCampaignViewSet` | `acknowledgementcampaign-batch-create` |
+| `/api/v1/documents/acknowledgements/` | GET | `documents.api.views.PolicyAcknowledgementViewSet` | `policyacknowledgement-list` |
+| `/api/v1/documents/acknowledgements/<pk>/` | GET | `documents.api.views.PolicyAcknowledgementViewSet` | `policyacknowledgement-detail` |
+| `/api/v1/documents/acknowledgements/<pk>/acknowledge/` | POST | `documents.api.views.PolicyAcknowledgementViewSet` | `policyacknowledgement-acknowledge` |
+| `/api/v1/documents/acknowledgements/<pk>/excuse/` | POST | `documents.api.views.PolicyAcknowledgementViewSet` | `policyacknowledgement-excuse` |
+| `/api/v1/documents/acknowledgements/mine/` | GET | `documents.api.views.PolicyAcknowledgementViewSet` | `policyacknowledgement-mine` |
+| `/api/v1/documents/policies/` | GET, POST | `documents.api.views.PolicyViewSet` | `policy-list` |
+| `/api/v1/documents/policies/<pk>/` | DELETE, GET, PATCH, PUT | `documents.api.views.PolicyViewSet` | `policy-detail` |
+| `/api/v1/documents/policies/<pk>/history/` | GET | `documents.api.views.PolicyViewSet` | `policy-history` |
+| `/api/v1/documents/policies/<pk>/new-version/` | POST | `documents.api.views.PolicyViewSet` | `policy-new-version` |
+| `/api/v1/documents/policies/<pk>/record-review/` | POST | `documents.api.views.PolicyViewSet` | `policy-record-review` |
+| `/api/v1/documents/policies/<pk>/transition/` | GET, POST | `documents.api.views.PolicyViewSet` | `policy-transition` |
+| `/api/v1/documents/policies/batch/` | POST | `documents.api.views.PolicyViewSet` | `policy-batch-create` |
+| `/api/v1/documents/policy-versions/` | GET, POST | `documents.api.views.PolicyVersionViewSet` | `policyversion-list` |
+| `/api/v1/documents/policy-versions/<pk>/` | DELETE, GET, PATCH, PUT | `documents.api.views.PolicyVersionViewSet` | `policyversion-detail` |
+| `/api/v1/documents/policy-versions/<pk>/history/` | GET | `documents.api.views.PolicyVersionViewSet` | `policyversion-history` |
+| `/api/v1/documents/policy-versions/<pk>/transition/` | GET, POST | `documents.api.views.PolicyVersionViewSet` | `policyversion-transition` |
+| `/api/v1/documents/policy-versions/batch/` | POST | `documents.api.views.PolicyVersionViewSet` | `policyversion-batch-create` |
+
+## glossary
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/glossary/` | GET, OPTIONS | `accounts.api.views.GlossaryAPIView` | `api-glossary` |
 
 ## groups
 
@@ -355,6 +423,11 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | Path | Methods | View | URL name |
 | --- | --- | --- | --- |
 | `/api/v1/mcp/.well-known/oauth-protected-resource` | - | `mcp.api.views_mcp.mcp_metadata_view` | `mcp-metadata` |
+| `/api/v1/mcp/skills/` | GET, POST | `mcp.api.views_skills.McpSkillViewSet` | `mcp-skill-list` |
+| `/api/v1/mcp/skills/<pk>/` | DELETE, GET, PATCH, PUT | `mcp.api.views_skills.McpSkillViewSet` | `mcp-skill-detail` |
+| `/api/v1/mcp/skills/<pk>/history/` | GET | `mcp.api.views_skills.McpSkillViewSet` | `mcp-skill-history` |
+| `/api/v1/mcp/skills/<pk>/transition/` | GET, POST | `mcp.api.views_skills.McpSkillViewSet` | `mcp-skill-transition` |
+| `/api/v1/mcp/uploads/<uuid:pk>` | PUT, OPTIONS | `mcp.api.views_uploads.McpUploadView` | `mcp-upload` |
 
 ## notifications
 

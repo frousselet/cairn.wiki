@@ -272,9 +272,9 @@ The parent entity remains [`RiskAssessment`](../risk-assessment.md) (existing, M
 When an assessment with `methodology = ebios_rm` is created, the system automatically creates **6 instances** of [`EbiosWorkshopProgress`](workshop-progress.md) (W0 to W5). Each instance carries a state (`not_started`, `in_progress`, `under_review`, `validated`, `rejected`) and feeds the stepper UI (compliance/assessment_detail.html pattern).
 
 A validation gate is cleared by a POST call to `/risks/ebios/workshops/{id}/validate` which:
-1. Checks that the mandatory deliverables of the workshop are present.
+1. Checks that the mandatory deliverables of the workshop are present (rule RE-04). They are the `COMPLETENESS` of [`EbiosWorkshopProgress`](workshop-progress.md#completeness) : the page of the workshop lists what is missing, and the lifecycle refuses `validated` on every surface while a blocking line remains. Declared for the six workshops.
 2. Checks that all preceding workshops are in state `validated`.
-3. Sets the state to `validated`, records `validated_by` and `validated_at`.
+3. Sets the state to `validated` through the lifecycle service (`core.lifecycle_service.perform_transition`), from `under_review` only as the lifecycle has it, and records `validated_by` and `validated_at`. The lifecycle journal records the move and its author, as for starting, submitting and rejecting a workshop (a rejection with its reason as the comment).
 4. Emits a `risks.ebios.workshop_validated` webhook.
 
 ### 3.5 Summary table of reference prefixes
@@ -325,7 +325,7 @@ Workshop 5 also reuses the entities of the common foundation: [`Risk`](../risk.m
 | RE-01 | All EBIOS entities are attached to a [`RiskAssessment`](../risk-assessment.md) whose `methodology = ebios_rm`. Creation is refused if the assessment is `iso27005`. |
 | RE-02 | When an ebios_rm [`RiskAssessment`](../risk-assessment.md) is created, the system automatically creates: 1 [`StudyFramework`](study-framework.md) (status draft), 6 [`EbiosWorkshopProgress`](workshop-progress.md) (W0 to W5, status not_started). |
 | RE-03 | A workshop validation gate can only be cleared once all preceding workshops are in state `validated`. |
-| RE-04 | For `EbiosWorkshopProgress.workshop_number = N`, the mandatory deliverables are checked before validation: W0 = StudyFramework status validated; W1 = SecurityBaseline + at least 1 FearedEvent per retained EssentialAsset; W2 = at least 1 RiskSourceObjectivePair is_retained; W3 = at least 1 StrategicScenario is_retained; W4 = at least 1 OperationalScenario per retained StrategicScenario; W5 = EbiosSummary status validated + at least 1 PACSMeasure. |
+| RE-04 | For `EbiosWorkshopProgress.workshop_number = N`, the mandatory deliverables are checked before validation: W0 = StudyFramework status validated; W1 = SecurityBaseline + at least 1 FearedEvent per retained EssentialAsset; W2 = at least 1 RiskSourceObjectivePair is_retained; W3 = at least 1 StrategicScenario is_retained; W4 = at least 1 OperationalScenario per retained StrategicScenario; W5 = EbiosSummary status validated + at least 1 PACSMeasure. Enforced through the `COMPLETENESS` of [`EbiosWorkshopProgress`](workshop-progress.md#completeness), on every surface : declared for W1 (which also asks for a support asset), W2 (which also asks for a risk source and a targeted objective), W3, W4, W5 (a measure and the residual risk strategy) and W0 (the mission statement and the three perimeters) : the summary and the study framework have no validation of their own in the interface, their content is what is checked. |
 | RE-05 | A [`FearedEvent`](feared-event.md) is unique per `(essential_asset, dic_criterion)` pair within a given [`SecurityBaseline`](security-baseline.md). |
 | RE-06 | [`RiskSource.threat_level`](risk-source.md) is computed in `save()` via ANSSI grid A (§2.8). The snapshot of the scale is kept in `criteria_snapshot`. |
 | RE-07 | [`EcosystemStakeholder.threat_level`](ecosystem-stakeholder.md) and `threat_zone` are computed in `save()` via the formula (dependency x penetration) / (maturity x trust) and the configurable thresholds (§2.6). |
@@ -520,79 +520,104 @@ Reproduces the pattern of `compliance/templates/compliance/assessment_detail.htm
 - Clicking a pill -> navigation to the view of the corresponding workshop.
 - The server-side context is built by the `EbiosWorkshopMixin.get_workshop_steps(assessment)` method, which returns the ordered list of the 6 progress records with their state.
 
+### 8.2 bis The lifecycle of a row
+
+Each row of a workshop (feared event, baseline gap, risk source, targeted
+objective, pair, ecosystem stakeholder, strategic scenario, attack path step,
+operational scenario, attack technique, PACS measure) runs a lifecycle : the
+default one, or `ebios_baseline_gap` / `ebios_pacs_measure`. The side panel
+that edits a row says the step it stands at, with *Change the step* leading to
+the page of the row (its edit address opened as a page), which shows the
+lifecycle bar above the form. A move asks for the permission feature the
+views of the row ask for, on the generic transition endpoint as in MCP :
+
+| Rows | Permission feature |
+| --- | --- |
+| Feared events, baseline gaps | `risks.ebios_baseline` |
+| Risk sources, targeted objectives, pairs | `risks.ebios_risk_source` |
+| Ecosystem stakeholders | `risks.ebios_ecosystem` |
+| Strategic scenarios, attack path steps | `risks.ebios_strategic` |
+| Operational scenarios, attack techniques | `risks.ebios_operational` |
+| PACS measures | `risks.ebios_summary` |
+
+Submitting asks for `update`, validating and archiving for `approve` (default
+lifecycle). The history of a row is read with the `read` of its feature.
+
 ### 8.3 View W0 - Study framework
 
-2-column layout:
-- **Main column (col-lg-8)**: StudyFramework form (description, scopes, assumptions, constraints, expected deliverables).
-- **Sidebar (col-lg-4)**: status, internal participants (multi-select User), external participants (mini formset), applicable frameworks (multi-select Framework), budget envelope, dates, "Validate the framework" button.
+The page opens on its help and on **To complete**, like every workshop page (see 8.4). One column of cards, each a section of the form of the study framework :
+
+1. **Mission statement** (`mission`) : what the study is for.
+2. **Perimeters of the study** (`perimeters`) : the business, technical and temporal perimeters.
+3. **Participants and applicable frameworks** (`participants`) : the internal participants, picked among the active accounts, the external participants, and the frameworks the study must take into account, picked among the validated ones.
+4. **Assumptions, constraints and expected deliverables** (`conditions`) : the three texts and the financial envelope.
+
+The Edit button of a card opens its section alone, in the side panel. The texts are typed in the editor and shown formatted.
+
+The external participants are typed as text, one person per line : name, role, organisation (see [StudyFramework, External participants](Specs-M4-Risks-EBIOS-RM-Study-Framework#external-participants)). The first specification planned a small grid of rows; a line of text reads and types the same on a phone.
 
 ### 8.4 View W1 - Security baseline
 
-2-column layout:
-- **Main column**:
-  - "Business scope" card: recap of the retained Activity and EssentialAsset (read-only, with a link to Module 1/2 for editing).
-  - "Feared events" card: Essential asset x DIC x Description x Severity table with inline actions. Add button. Compact mobile view (stacked cards).
-  - "Gaps against the baseline" card: Framework x Description x Severity x Status table with a Requirement link and inline actions.
-- **Sidebar**:
-  - Baseline frameworks (multi-select Framework).
-  - Workshop status (W1 stepper).
-  - "Validate workshop 1" button (CISO).
-  - "Import from Context/Assets" button, which pre-fills the business values and support assets.
+The page of the workshop is where its records are read, added and completed. It opens on its help (*Workshop 1 - Security baseline*, shipped by a data migration of `helpers`), then on **To complete** : what the workshop needs before it is validated, each line leading to the card where it is done.
+
+One column of cards, in the order the workshop is conducted :
+
+1. **Business values and assets** : the activities, the essential assets and the support assets of the study, each named with its reference and linked to its page.
+2. **Security needs summary** : free text.
+3. **Feared events** : Reference x Essential asset x Name x Security criterion x Gravity, the gravity read by the name of its level on the impact scale of the criteria of the assessment (*4 - Major*), *Not assessed* when it has none. The essential assets of the study that have no feared event are listed under the table.
+4. **Baseline references** : the frameworks the organisation already applies.
+5. **Baseline gaps** : Reference x Reference source x Description x Severity x Status.
+
+Cards 1, 2 and 4 are the three sections of the form of the security baseline (`studied`, `needs`, `references`) : the Edit button of a card opens its section alone, in the side panel. A feared event and a baseline gap are rows, added, edited and removed in the side panel; the page is refreshed when the panel closes. An empty table says what its rows are and offers the first one; the table of feared events asks for the essential assets first when the study names none. A reader who may not change the baseline is offered no button.
+
+Opened by its address, a form is a page of its own : its Cancel leads back to the workshop and its breadcrumb names the study.
 
 ### 8.5 View W2 - Risk sources and targeted objectives
 
-Three sub-tabs:
+The page opens on its help and on **To complete**, like every workshop page (see 8.4). Two cards :
 
-1. **Risk sources**: table with columns Reference, Name, Category, Motivation, Resources, Activity, Threat level (V1-V4 badge), Retained. Filters. Add form in a modal. "Import ANSSI catalogue" button.
-2. **Targeted objectives**: grouped by SR (accordion). For each SR, a table of OV with targeted essential assets and feared events.
-3. **SR x OV matrix**: cross grid. Rows = retained SR, columns = OV. Cell = relevance (low/medium/high/critical) with a colour code. An empty cell is clickable to create the pair. A filled cell is clickable to edit or exclude (`is_retained`).
+1. **Risk sources (SR)** : Reference x Name x Category x Threat level (V1-V4 badge, *Not assessed* while the motivation or the resources are not rated) x Retained. Under each risk source, its **targeted objectives** : reference, name, category, and the relevance of the pair that judges the objective, or the button *New pair (SR/OV)* when it has none. *New targeted objective* is offered under each risk source.
+2. **Risk source and targeted objective pairs (SR/OV)** : Reference x Risk source x Targeted objective x Relevance x Priority (out of 4) x Retained. *New pair (SR/OV)* is offered while an objective has no pair.
+
+The three records are rows, added, edited and removed in the side panel. A risk source is created with its name, its category and its three ratings; a targeted objective with its name, its category and the feared events it would cause; a pair with its targeted objective and its relevance. An empty card says what its rows are and offers the first one; the card of the pairs asks for a risk source and its objectives first.
+
+Not built : the filters of the table of risk sources, the import of the ANSSI catalogue and the SR x OV matrix of the first specification. The pairs are read in the table and under each risk source.
 
 ### 8.6 View W3 - Ecosystem and strategic scenarios
 
-Two sub-tabs:
+The page opens on its help and on **To complete**, like every workshop page (see 8.4). Two cards :
 
-1. **Ecosystem mapping**:
-   - Interactive graph (vis.js or D3.js) with 3 visual zones (green/orange/red).
-   - Nodes = EcosystemStakeholder, size proportional to `dependency`, colour according to `threat_zone`.
-   - Edges = relationships (aggregated M2M `accessible_support_assets`).
-   - Detail panel on the right (selecting a node -> editing the ANSSI dimensions: dependency, penetration, maturity, trust; live recomputation of `threat_level`).
-   - Legend of the zone thresholds.
-   - Toggle to a tabular view.
+1. **Ecosystem stakeholders** : Reference x Name x Category x Threat level x Threat zone (control, monitoring or danger badge) x Attack vector. A stakeholder that is not rated yet reads *Not assessed*.
+2. **Strategic scenarios** : a list. Each scenario shows its name, the risk source and the targeted objective of its pair, its gravity, its likelihood and its risk level, each by the name of its level on the criteria of the assessment (*4 - Major*), and whether it was set aside. Under it, its **attack path** : the steps in order, each with its action type, the stakeholder it passes through and its description. *New attack path step* is offered under each scenario.
 
-2. **Strategic scenarios**:
-   - List with columns Reference, Name, SR/OV pair, Severity, Likelihood, Level, Retained, Consolidated risk.
-   - Detail: attack-path editor in visual mode (horizontal timeline of steps with the involved stakeholder at each step, drag-and-drop to reorder).
-   - "Consolidate into a risk" button.
+The three records are rows, added, edited and removed in the side panel. An ecosystem stakeholder is created with its name, its category and its four ratings; a strategic scenario with its name, its pair, the feared events it leads to and its two levels; a step with its action type, its difficulty, its stakeholder and its description. An empty card says what its rows are and offers the first one; the card of the scenarios asks for a retained pair first.
+
+Not built : the interactive map of the ecosystem (the data is served by `GET /api/v1/risks/ebios/ecosystem-stakeholders/graph/`), the drag-and-drop editor of the attack path (a step is given a rank on its form) and the consolidation of a strategic scenario into a risk from this page.
 
 ### 8.7 View W4 - Operational scenarios
 
-Two sub-tabs:
+The page opens on its help and on **To complete**, like every workshop page (see 8.4). One card :
 
-1. **Operational scenarios**:
-   - List grouped by parent strategic scenario (accordion).
-   - Columns: Reference, Name, Support assets, Likelihood V1-V4, Severity ("inherited"/"adjusted" badge), Level, Consolidated risk.
-   - Detail: attack-sequence editor (chained techniques), MITRE ATT&CK autocompletion on input (search by tactic or ID).
-   - "Consolidate into a risk" button.
+**Operational scenarios** : a list. Each scenario shows its name, its strategic scenario, its likelihood (V1-V4 badge), its gravity by the name of its level, marked *(inherited)* while it is the one of its strategic scenario, and its risk level. *Add to the risk register* consolidates it into a risk (rules RE-11 and RE-12); once done, the line links to that risk. Under the scenario, its **attack techniques** in order : the MITRE ATT&CK entry or the name of one's own, the tactic, the support asset it is used on and its description. *New attack technique* is offered under each scenario.
 
-2. **MITRE ATT&CK heatmap**:
-   - Matrix of the 14 tactics x techniques, colour-coded by the number of operational scenarios using each technique.
-   - Filter by parent strategic scenario.
-   - PNG/PDF export.
+The two records are rows, added, edited and removed in the side panel. An operational scenario is created with the strategic scenario it details, its name, the support assets it aims at and its likelihood; a technique with its MITRE ATT&CK entry or its own name, its description, its target and its difficulty. An empty card says what its rows are and offers the first one, or asks for a retained strategic scenario first.
+
+Not built : the MITRE ATT&CK heatmap (its data is served by `GET /api/v1/risks/ebios/operational-scenarios/mitre-heatmap/`), the grouping by strategic scenario and the autocompletion of techniques (the select lists the catalogue under its tactics and is searchable).
 
 ### 8.8 View W5 - Summary and PACS
 
-2-column layout:
-- **Main column**:
-  - "Before/after mapping" card: two risk matrices (initial vs residual) side by side with a heatmap.
-  - "Residual strategy" card: editor for `residual_risk_strategy`.
-  - "PACS" card: structured list of PACSMeasure (kanban by status or sortable table).
-  - For each measure: reference, description, type, due date, owner, status, cost, expected gain, RiskTreatmentPlan link.
-- **Sidebar**:
-  - W5 workshop status (stepper).
-  - Next cycles (strategic and operational dates).
-  - Validation by executive management.
-  - Export full report as DOCX/PDF.
-  - Export PACS as DOCX/XLSX.
+The page opens on its help and on **To complete**, like every workshop page (see 8.4). One column of cards :
+
+1. **Residual risk strategy** : the text of the summary.
+2. **Measures of the security improvement plan (PACS)** : Reference x Name (with its measure type) x Priority x Owner x Target date x Status x Progress.
+3. **Summary of the security improvement plan (PACS)** : the text of the summary.
+4. **Monitoring plan** : its text, and the dates of the next strategic and operational cycles.
+5. **Risk mapping snapshots** : the risks of the study counted by level, before and after treatment, each level by its name on the criteria of the assessment. *Capture before treatment* and *Capture after treatment* take a snapshot.
+6. The controls the measures create or reinforce (module 8).
+
+Cards 1, 3 and 4 are the three sections of the form of the summary (`strategy`, `plan`, `monitoring`) : the Edit button of a card opens its section alone, in the side panel. A measure is a row, added, edited and removed in the side panel : it is created with its name, its type, its priority, its owner (whoever adds it, unless they say otherwise) and its target date.
+
+Not built : the two risk matrices side by side, the kanban of the measures and the exports of the first specification (the report of an assessment is exported from its own page).
 
 ### 8.9 Mobile adaptations
 

@@ -96,7 +96,7 @@ By default a cell is a single value (rules 4-10). When a row carries several
 spending a column on each : a **primary line** over a **muted secondary line**.
 This keeps wide entities (people, contacts) scannable and the table narrow.
 
-Use the shared helpers (defined in `base.html`, theme-aware in light/dark) :
+Use the shared helpers (defined in `static/css/cairn/`, theme-aware in light/dark) :
 
 - `.cell-stack` : the two-line wrapper (a flex column, tight `line-height`).
 - `.cell-sub` : the muted, smaller secondary line (`var(--text-muted)`, `.8125rem`).
@@ -121,6 +121,16 @@ Use the shared helpers (defined in `base.html`, theme-aware in light/dark) :
     {% if obj.department %}<span class="cell-sub">{{ obj.department }}</span>{% endif %}
   </span>
 </td>
+```
+
+**A sentence read in full** uses `.cell-text` on the `<td>` : when the row *is*
+its sentence (what a stakeholder expects, what an action will do) and has no page
+of its own, the text is never cut. The class gives the column a minimum width, so
+that on a phone, where the table scrolls sideways, the sentence is not shrunk to
+a word or two per line.
+
+```django
+<td class="cell-text">{{ expectation.description }}</td>
 ```
 
 **People identity** (avatar + name + secondary line) uses `.cell-people` :

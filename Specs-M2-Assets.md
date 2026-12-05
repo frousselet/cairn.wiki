@@ -49,7 +49,7 @@ The module covers four sub-domains:
 | Context and Organization | Activities/processes (Module 1) are attached to essential assets. The Scope frames the asset inventory. |
 | Risk management | Essential and support assets are the subjects of risk assessment (ISO 27005 and EBIOS RM). The CIA security needs feed the impact evaluation. |
 | Compliance | Some regulatory requirements bear directly on asset categories (personal data, health data, etc.). |
-| Measures | Security measures are applied to support assets to protect essential assets. |
+| Controls | Security [controls](Specs-M8-Controls) are applied to support assets to protect essential assets (`Control.support_assets`). |
 | Suppliers | Support assets of the outsourced service type are linked to suppliers. |
 | Incidents | Incidents are attached to the impacted assets. |
 
@@ -63,7 +63,7 @@ The module covers four sub-domains:
 |---|---|
 | RG-01 | Every asset (essential asset or support asset) must be attached to an active **Scope**. |
 | RG-02 | Every asset must have a designated **owner** (`owner_id`). |
-| RG-03 | Deleting an asset referenced by the Risks or Measures module is forbidden. Deactivation (`status = decommissioned` or `disposed`) is used instead. |
+| RG-03 | Deleting an asset referenced by the Risks or Controls module is forbidden. Deactivation (`status = decommissioned` or `disposed`) is used instead. |
 | RG-04 | Every change to an asset generates an entry in the **audit trail**. |
 | RG-05 | The `created_at` and `updated_at` fields are managed automatically by the system. |
 | RG-06 | Configurable value lists (categories, types) are managed through the dedicated configuration table. |
@@ -79,7 +79,8 @@ The module covers four sub-domains:
 | RV-03 | The CIA levels **inherited** by a support asset correspond to the **maximum** of the CIA levels of all essential assets to which it is attached. This calculation is performed automatically. |
 | RV-04 | Any change to the CIA levels of an essential asset triggers a **recalculation** of the inherited levels of its associated support assets. |
 | RV-05 | The user can view the detail of a support asset's CIA inheritance (which essential assets contribute to each level). |
-| RV-06 | Each time the CIA levels of an essential asset are changed, an `AssetValuation` record is created to preserve the history. |
+| RV-06 | Each time the CIA levels of an essential asset are changed, an `AssetValuation` record is created to preserve the history : by `POST /essential-assets/{id}/valuations`, and by the web form, which records the author and the day once the three levels are set and one of them changed. |
+| RV-07 | A CIA level is a decision, never a default : an essential asset is created with its three levels **empty** ("not assessed"), on the web, the REST API and the MCP server. An inherited level (RV-03) is the maximum over the assets that have one, and is itself **empty** when none has : a support asset nothing relies on has no known need, which is not a negligible one. |
 
 ### 3.3 Specific rules
 
@@ -94,6 +95,7 @@ The module covers four sub-domains:
 | RS-07 | An `AssetDependency` relationship flagged `is_single_point_of_failure = true` with `redundancy_level = none` triggers a specific **alert** displayed on the dashboard. |
 | RS-08 | An essential asset without any associated support asset triggers an **alert** (unsupported essential asset). |
 | RS-09 | A support asset without any associated essential asset triggers a **warning** (orphan support asset). |
+| RS-10 | An essential asset cannot become `active` until its three CIA levels are set. The transition is refused with what remains to be done, on the web interface, the REST API and the MCP server alike (see [essential-asset.md](Specs-M2-Assets-Essential-Asset)). |
 
 ---
 
@@ -151,7 +153,7 @@ Identical to Module 1. Base URL: `/api/v1/assets/`
 | `GET` | `/support-assets/{id}/dependencies` | List the dependency relationships |
 | `GET` | `/support-assets/{id}/inherited-dic` | Detail of the inherited CIA calculation |
 | `GET` | `/support-assets/{id}/children` | List the support sub-assets |
-| `GET` | `/support-assets/{id}/measures` | List the applied measures (Measures module) |
+| `GET` | `/api/v1/controls/controls/?support_asset_id={id}` | List the applied controls ([Module 8](Specs-M8-Controls)) |
 | `GET` | `/support-assets/{id}/risks` | List the associated risks (Risks module) |
 | `GET` | `/support-assets/{id}/incidents` | List the associated incidents (Incidents module) |
 | `GET` | `/support-assets/categories` | List the available categories |
@@ -227,33 +229,38 @@ The module is accessible through a main navigation item "Asset Management" that 
 ### 5.2 "Essential assets" view
 
 - **List:** Table with columns (Reference, Name, Type, Category, Owner, C/I/A, Classification, Status). Each CIA level is shown with a colored indicator (green : red). Filtering and sorting on all columns.
-- **Detail / Edit:** Form with tabs:
-  - *General information:* identification, type, category, owner, custodian.
-  - *CIA valuation:* rating of the 3 criteria with sliders or selectors, justifications, MTD/RTO/RPO.
-  - *Classification:* data classification, personal data, regulatory constraints.
-  - *Relationships:* associated support assets (with dependency type), linked business activities.
-  - *History:* history of valuations and changes.
+- **Creation:** One screen : name, category (the type follows), owner, description, and the scopes when there are several. The user lands on the new asset.
+- **Detail / Edit:** The page opens on what the asset still needs (RS-10), then one card per section of its form, each opening its own dialog; the header opens the whole form :
+  - *Identity:* name, category, description, scopes, tags.
+  - *People:* owner, custodian.
+  - *Security needs:* the 3 criteria, each a question with its level (shown with its word) and its justification.
+  - *Business continuity:* MTD, RTO, RPO, spelled out.
+  - *Data and regulation:* data classification, personal data, regulatory constraints.
+  - *Associated support assets* (with dependency type), *activities and review*, *history of the security needs*.
 - **Actions:** Create, Edit, Rate (CIA), Export.
 
 ### 5.3 "Support assets" view
 
 - **List:** Table with columns (Reference, Name, Type, Category, Owner, Inherited CIA, Environment, Exposure, Status, End of life). Visual indicator for assets at end of life (warning icon). Filtering and sorting on all columns.
 - **View by type:** Display grouped by type (hardware, software, network, etc.) with counters.
-- **Detail / Edit:** Form with tabs:
-  - *General information:* identification, type, category, owner, custodian.
-  - *Technical characteristics:* manufacturer, model, version, IP, hostname, OS, serial number.
-  - *Lifecycle:* acquisition, end-of-life and warranty dates, environment, exposure.
-  - *Inherited CIA:* read-only display of the inherited CIA levels with the detail of their origin (which essential assets).
-  - *Relationships:* supported essential assets, support sub-assets, groups, applied measures.
-  - *Supplier:* link to the supplier and the contract reference.
-  - *History:* change log.
+- **Creation:** One screen : name, category (the type follows), owner, description, and the scopes when there are several. The user lands on the new asset.
+- **Detail / Edit:** The page opens on what would make the record useful, then one card per section of its form, each opening its own dialog; the header opens the whole form :
+  - *Identity:* name, category, description, scopes, tags.
+  - *People:* owner, custodian.
+  - *Inherited security needs:* read-only, each level with its word and the essential assets it comes from; *not known* while nothing relies on the asset.
+  - *Technical specifications:* manufacturer, model, serial number, version, IP, hostname, OS, location.
+  - *Environment and exposure*, *dates and contract*, *relations* (the asset it is a part of).
+  - *Controls* applied to the asset.
 - **Actions:** Create, Edit, Decommission, Export.
 
 ### 5.4 "Asset groups" view
 
 - **List:** Table with columns (Name, Type, Number of members, Owner, Status).
-- **Detail:** List of members with the ability to add/remove, group information.
+- **Creation:** One screen : name, type, owner, description, and the scopes when there are several.
+- **Detail:** Group information, and the list of its members, each card with its own *Edit* : the *Members* card opens the dialog that picks them.
 - **Actions:** Create, Edit, Add/Remove members, Delete.
+
+Suppliers, sites, contracts and certificates follow the same pattern (one creation screen, one card per section of the form, what would make the record useful listed first) : see the *Creation, completion, completeness* section of each entity file.
 
 ### 5.5 "Dependency mapping" view
 

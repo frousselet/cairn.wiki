@@ -41,9 +41,10 @@ are locked out and cannot wait, an administrator can unlock you.
 
 Every screen has the same three parts.
 
-**The sidebar**, on the left, is the module navigation. It is grouped by domain :
-Governance, Assets, Risk management, Compliance, Incidents, and Administration
-for those who have it.
+**The sidebar**, on the left, is the navigation : three everyday links, then one
+section per area of work (Governance, Assets and suppliers, Risk management,
+Compliance, Incidents, Reference data, and Administration for those who have
+it). You only see the pages you can open.
 
 **The header** carries global search, the command palette, notifications and
 your account menu.
@@ -68,8 +69,32 @@ problem. See [Scopes](User-Guide-Organisational-Context#scopes).
 
 ## The first hour
 
-If you are setting up a real instance, this order saves rework, because each
-step is what the next one attaches to.
+A new instance is empty, and says so : until it holds its first records, the
+dashboard opens on its **first steps**, a short list of what to do first, in
+order. The step to take next carries one sentence and a *Start* button; a step
+is ticked once the instance holds the thing, whoever created it. You can hide
+the list (it comes back from the *First steps* button of the dashboard
+header), and it disappears for good once every step is done.
+
+1. **Define a scope** : what your security work applies to, the whole company, a site or an activity.
+2. **List the essential assets** : the information you hold and the activities you run.
+3. **List the support assets** : the systems, premises and suppliers they depend on.
+4. **Choose a framework** : the standard or the regulation you comply with, ISO 27001 for instance.
+5. **Start a risk assessment** : what could go wrong, how likely it is, and what you decide to do.
+6. **Add users** : an account and a role for everyone involved.
+
+Each page you open on the way starts with a short help that says what the
+thing is and what to do first, and the [glossary](User-Guide-Finding-Your-Way#the-words--the-help-of-a-page-and-the-glossary)
+explains any word you meet.
+
+Each of these creations fits one screen. You give a record its name and what
+it is, and you land on its page, which lists what it still needs and opens the
+right dialog for each line. Nothing has to be filled in at once : what a record
+lacks only matters when it is put to use, and its page tells you then (see
+[Scopes](User-Guide-Organisational-Context#scopes)).
+
+If you are setting up a real instance in full, this longer order saves rework,
+because each step is what the next one attaches to.
 
 1. **Company settings.** Name, logo, accent colour. Administration -> Company.
 2. **At least one scope.** Everything else attaches to a perimeter, and a record

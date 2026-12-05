@@ -105,7 +105,9 @@ class SupplierAttestation(ScopedModel):
 `lifecycle_from_state_flags` auto-wires a `draft` entry and an `archived` exit
 when you leave them out. The edges it generates carry **no**
 `permission_action` and **no** `requires_comment`, and any transition with an
-empty `permission_action` is open to anyone who can update the record.
+empty `permission_action` is open to anyone who can update the record
+(`core.lifecycle.user_can_perform` asks for the entity's `.update` permission,
+or `.approve`, when a transition declares nothing : never to a mere reader).
 
 Left generated, a lifecycle therefore exposes an
 `archive -> restore -> delete` path out of its deletable draft step. On a sealed
@@ -156,9 +158,11 @@ DetailView and including the shared template:
 {% include "includes/lifecycle_stepper.html" %}
 ```
 
-It renders done, current, next and future steps, the permission-aware next step,
-refusal and rework through clickable earlier pills, the archived off-ramp and
-the comment modal for transitions that require one. State badges use
+It renders the lifecycle bar : the completed, current and upcoming steps of the
+path the record is on, a button for each step the user may move to (named after
+the transition, permission-aware, quiet for a way back or an exit), and the
+comment and confirmation modals for the transitions that ask for them. A toggle
+opens the full directed graph of the lifecycle underneath. State badges use
 `{% workflow_badge obj %}`.
 
 Never use a plain button or a status select for a transition, and never write

@@ -4,7 +4,7 @@
 
 # MCP tool parameters : Risks
 
-Input schemas for the 222 `risks` tools. The index of every module is in [mcp-tools.md](Reference-Generated-MCP-Tools); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
+Input schemas for the 223 `risks` tools. The index of every module is in [mcp-tools.md](Reference-Generated-MCP-Tools); a live server answers the same thing authoritatively through the `tools/list` JSON-RPC method.
 
 ## `batch_create_ebios_attack_path_steps`
 
@@ -375,6 +375,7 @@ Requires `risks.ebios_baseline.create`.
 | `severity` | `string` | - | Severity: low, medium, high, critical. |
 | `recommended_remediation` | `string` | - | Recommended remediation (HTML rich text) |
 | `status` | `string` | - | Gap status: identified, accepted, in_remediation, remediated. |
+| `affected_support_asset_ids` | `array` | - | UUIDs of the support assets the gap concerns. Replaces the list. |
 | `order` | `string` | - | order |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
@@ -393,12 +394,13 @@ Requires `risks.ebios_ecosystem.create`.
 | `name` | `string` | yes | name |
 | `description` | `string` | - | Description (HTML rich text) |
 | `category` | `string` | - | Ecosystem category: supplier, partner, subcontractor, customer, regulator, shared_infrastructure, client_employee, other. |
-| `dependency` | `integer` | - | Organisation dependency on the stakeholder (1..4). Numerator in (D*P)/(M*T). |
-| `penetration` | `integer` | - | Stakeholder penetration into the ecosystem (1..4). Numerator in (D*P)/(M*T). |
-| `maturity` | `integer` | - | Stakeholder cyber maturity (1..4). Denominator in (D*P)/(M*T). |
-| `trust` | `integer` | - | Trust placed in the stakeholder (1..4). Denominator in (D*P)/(M*T). |
+| `dependency` | `integer` | - | How much the organisation relies on the stakeholder : 1 not needed, 2 useful, 3 essential with a substitute, 4 essential without a substitute. Numerator in (D*P)/(M*T). |
+| `penetration` | `integer` | - | How far the stakeholder reaches into the information system : 1 no access or user access to workstations, 2 administrator access to workstations or physical access, 3 administrator access to business servers, 4 administrator access to the infrastructure. Numerator in (D*P)/(M*T). |
+| `maturity` | `integer` | - | How well the stakeholder protects its own systems : 1 basic rules applied now and then, 2 basic rules applied with no overall policy, 3 a security policy applied, 4 risks managed and reviewed. Denominator in (D*P)/(M*T). |
+| `trust` | `integer` | - | How sure the organisation is of the stakeholder's intentions : 1 unknown, 2 neutral, 3 known and probably favourable, 4 known and compatible. Denominator in (D*P)/(M*T). |
 | `is_attack_vector` | `string` | - | is_attack_vector |
 | `attack_vector_justification` | `string` | - | Attack vector justification (HTML rich text) |
+| `accessible_support_asset_ids` | `array` | - | UUIDs of the support assets the stakeholder has an access to. Replaces the list. |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 
@@ -414,7 +416,7 @@ Requires `risks.ebios_baseline.create`.
 | `essential_asset_id` | `string` | yes | essential_asset_id |
 | `name` | `string` | yes | name |
 | `description` | `string` | - | Description (HTML rich text) |
-| `dic_criterion` | `string` | yes | DIC criterion impaired: confidentiality, integrity, availability. |
+| `dic_criterion` | `string` | yes | Security criterion impaired: confidentiality, integrity, availability. |
 | `gravity_level` | `integer` | - | Gravity level on the assessment impact scale (e.g. 1-4 or 1-5). |
 | `gravity_justification` | `string` | - | Gravity justification (HTML rich text) |
 | `business_impacts` | `object` | - | Optional business impact breakdown. Accepts a JSON object with keys such as financial, legal, reputation, operational, human, environmental. |
@@ -440,7 +442,8 @@ Requires `risks.ebios_operational.create`.
 | `likelihood_v` | `integer` | - | ANSSI operational likelihood V1..V4 stored as integer 1..4 (M4bis Annex B). |
 | `likelihood_justification` | `string` | - | Likelihood justification (HTML rich text) |
 | `existing_controls` | `string` | - | Existing controls (HTML rich text) |
-| `mitre_version` | `string` | - | mitre_version |
+| `mitre_version` | `string` | - | Version of the MITRE ATT&CK catalogue the techniques of the scenario come from. Recorded by itself when the first MITRE technique is attached : leave it out. |
+| `targeted_support_asset_ids` | `array` | - | UUIDs of the support assets the scenario aims at. Replaces the list. |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 
@@ -466,6 +469,9 @@ Requires `risks.ebios_summary.create`.
 | `status` | `string` | - | Status: planned, in_progress, completed, cancelled, overdue. |
 | `progress_percentage` | `integer` | - | Progress in percent (0 to 100). |
 | `order` | `string` | - | order |
+| `linked_treatment_plan_ids` | `array` | - | UUIDs of the risk treatment plans the measure carries out. Replaces the list. |
+| `linked_baseline_gap_ids` | `array` | - | UUIDs of the baseline gaps of workshop 1 the measure closes. Replaces the list. |
+| `linked_requirement_ids` | `array` | - | UUIDs of the compliance requirements the measure meets. Replaces the list. |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 
@@ -481,10 +487,10 @@ Requires `risks.ebios_risk_source.create`.
 | `name` | `string` | yes | name |
 | `description` | `string` | - | Description (HTML rich text) |
 | `category` | `string` | - | ANSSI risk source category: state, organized_crime, terrorist, activist, competitor, employee, service_provider, amateur, natural, other. |
-| `motivation_level` | `integer` | - | 1 (low) to 4 (very strong). Drives the ANSSI threat level Grid A. |
+| `motivation_level` | `integer` | - | How much the source wants to reach its objectives : 1 low, 2 moderate, 3 high, 4 very high. With resources_level, gives the ANSSI threat level (grid A). Leave it out while it is not assessed. |
 | `motivation_description` | `string` | - | Motivation description (HTML rich text) |
-| `resources_level` | `integer` | - | 1 (limited) to 4 (unlimited). Drives the ANSSI threat level Grid A. |
-| `activity_level` | `integer` | - | Observed activity 1 to 4. Activity >= 3 majorates the threat level by one (capped at V4). |
+| `resources_level` | `integer` | - | The means the source can put in : 1 limited, 2 moderate, 3 significant, 4 unlimited. |
+| `activity_level` | `integer` | - | How often sources of this kind are seen at work in the sector : 1 low, 2 moderate, 3 high, 4 very high. From 3, the threat level goes up by one (capped at V4). |
 | `is_retained` | `string` | - | is_retained |
 | `retention_justification` | `string` | - | Retention justification (HTML rich text) |
 | `is_from_catalog` | `string` | - | is_from_catalog |
@@ -500,8 +506,12 @@ Requires `risks.ebios_baseline.create`.
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `assessment_id` | `string` | yes | assessment_id |
-| `dic_summary` | `string` | - | DIC needs summary (HTML rich text) |
+| `dic_summary` | `string` | - | Security needs summary (HTML rich text) |
 | `status` | `string` | - | Baseline status: draft, in_progress, completed. |
+| `business_value_ids` | `array` | - | UUIDs of the activities the study protects (its business values). Replaces the list. |
+| `essential_asset_ids` | `array` | - | UUIDs of the essential assets the study protects. Replaces the list. Workshop 1 is validated once each of them has a feared event. |
+| `support_asset_ids` | `array` | - | UUIDs of the support assets these essential assets rely on. Replaces the list. |
+| `baseline_reference_ids` | `array` | - | UUIDs of the frameworks the organisation already applies (its security baseline). Replaces the list. |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 
@@ -513,9 +523,9 @@ Requires `risks.ebios_risk_source.create`.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `assessment_id` | `string` | yes | assessment_id |
-| `risk_source_id` | `string` | yes | risk_source_id |
-| `targeted_objective_id` | `string` | yes | targeted_objective_id |
+| `assessment_id` | `string` | - | Optional : the study of the targeted objective, taken from it when left out. |
+| `risk_source_id` | `string` | - | Optional : the risk source of the targeted objective, taken from it when left out. |
+| `targeted_objective_id` | `string` | yes | UUID of the targeted objective. The pair is this objective and the risk source it belongs to. |
 | `relevance` | `string` | - | SR/OV relevance: low, medium, high, critical. Combined with risk_source.threat_level to produce priority_score. |
 | `relevance_justification` | `string` | - | Relevance justification (HTML rich text) |
 | `is_retained` | `string` | - | is_retained |
@@ -543,6 +553,7 @@ Requires `risks.ebios_strategic.create`.
 | `is_retained` | `string` | - | is_retained |
 | `retention_justification` | `string` | - | retention_justification |
 | `consolidated_risk_id` | `string` | - | consolidated_risk_id |
+| `targeted_feared_event_ids` | `array` | - | UUIDs of the feared events of workshop 1 the scenario leads to. Replaces the list. |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 
@@ -558,11 +569,14 @@ Requires `risks.ebios_assessment.create`.
 | `mission_statement` | `string` | - | Mission statement (HTML rich text) |
 | `business_perimeter` | `string` | - | Business perimeter (HTML rich text) |
 | `technical_perimeter` | `string` | - | Technical perimeter (HTML rich text) |
-| `temporal_perimeter` | `string` | - | temporal_perimeter |
+| `temporal_perimeter` | `string` | - | Temporal perimeter (HTML rich text) |
 | `financial_envelope` | `string` | - | financial_envelope |
-| `assumptions` | `string` | - | assumptions |
-| `constraints` | `string` | - | constraints |
-| `expected_deliverables` | `string` | - | expected_deliverables |
+| `participant_ids` | `array` | - | UUIDs of the users of the organisation who take part in the study. Replaces the list. |
+| `participants_external` | `array` | - | The people from outside the organisation who take part in the study : a list of {name, role, organization} entries, each a text of 150 characters at most, the name required. Replaces the list. |
+| `applicable_framework_ids` | `array` | - | UUIDs of the frameworks the study must take into account. Replaces the list. |
+| `assumptions` | `string` | - | Assumptions (HTML rich text) |
+| `constraints` | `string` | - | Constraints (HTML rich text) |
+| `expected_deliverables` | `string` | - | Expected deliverables (HTML rich text) |
 | `status` | `string` | - | Study framework status: draft, validated. |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
@@ -599,6 +613,8 @@ Requires `risks.ebios_risk_source.create`.
 | `category` | `string` | - | ANSSI objective category: lucrative, strategic, terrorist, ideological, revenge, ludic, other. |
 | `is_retained` | `string` | - | is_retained |
 | `order` | `string` | - | order |
+| `targeted_feared_event_ids` | `array` | - | UUIDs of the feared events of workshop 1 the objective would cause. Replaces the list. |
+| `targeted_essential_asset_ids` | `array` | - | UUIDs of the essential assets the objective aims at. Replaces the list. |
 | `created_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 | `updated_at` | `string` | - | Optional ISO 8601 date-time to preserve from a legacy system on bulk import (e.g. 2023-05-12T09:00:00Z). Requires the 'system.data_import.override_dates' permission; ignored without it. |
 
@@ -1640,6 +1656,17 @@ Requires `risks.criteria.read`.
 | `limit` | `integer` | - | Max entries (default 100, max 500). |
 | `offset` | `integer` | - | Entries to skip (pagination). |
 
+## `get_risk_heatmap`
+
+Count the risks within your scopes on the likelihood x impact grid (the risk heat map), for one risk assessment or all of them, at the initial, current (default) or residual stage. Each cell lists up to five of its risks and carries the risk level Cairn computed from the risk criteria (the most severe of the cell), named and coloured by those criteria in `levels`; risks rated under several criteria are counted without a level. Risks not yet rated at that stage are counted apart. Hosts that support MCP Apps show it as a grid.
+
+Requires `risks.risk.read`.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `assessment_id` | `string` | - | UUID of a risk assessment (optional) |
+| `stage` | `string` | - | Which rating to place the risks by (default current) |
+
 ## `get_risk_history`
 
 Return the change history of a risk: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline.
@@ -2524,6 +2551,7 @@ Requires `risks.ebios_baseline.update`.
 | `severity` | `string` | - | Severity: low, medium, high, critical. |
 | `recommended_remediation` | `string` | - | Recommended remediation (HTML rich text) |
 | `status` | `string` | - | Gap status: identified, accepted, in_remediation, remediated. |
+| `affected_support_asset_ids` | `array` | - | UUIDs of the support assets the gap concerns. Replaces the list. |
 | `order` | `string` | - | order |
 
 ## `update_ebios_ecosystem_stakeholder`
@@ -2541,12 +2569,13 @@ Requires `risks.ebios_ecosystem.update`.
 | `name` | `string` | - | name |
 | `description` | `string` | - | Description (HTML rich text) |
 | `category` | `string` | - | Ecosystem category: supplier, partner, subcontractor, customer, regulator, shared_infrastructure, client_employee, other. |
-| `dependency` | `integer` | - | Organisation dependency on the stakeholder (1..4). Numerator in (D*P)/(M*T). |
-| `penetration` | `integer` | - | Stakeholder penetration into the ecosystem (1..4). Numerator in (D*P)/(M*T). |
-| `maturity` | `integer` | - | Stakeholder cyber maturity (1..4). Denominator in (D*P)/(M*T). |
-| `trust` | `integer` | - | Trust placed in the stakeholder (1..4). Denominator in (D*P)/(M*T). |
+| `dependency` | `integer` | - | How much the organisation relies on the stakeholder : 1 not needed, 2 useful, 3 essential with a substitute, 4 essential without a substitute. Numerator in (D*P)/(M*T). |
+| `penetration` | `integer` | - | How far the stakeholder reaches into the information system : 1 no access or user access to workstations, 2 administrator access to workstations or physical access, 3 administrator access to business servers, 4 administrator access to the infrastructure. Numerator in (D*P)/(M*T). |
+| `maturity` | `integer` | - | How well the stakeholder protects its own systems : 1 basic rules applied now and then, 2 basic rules applied with no overall policy, 3 a security policy applied, 4 risks managed and reviewed. Denominator in (D*P)/(M*T). |
+| `trust` | `integer` | - | How sure the organisation is of the stakeholder's intentions : 1 unknown, 2 neutral, 3 known and probably favourable, 4 known and compatible. Denominator in (D*P)/(M*T). |
 | `is_attack_vector` | `string` | - | is_attack_vector |
 | `attack_vector_justification` | `string` | - | Attack vector justification (HTML rich text) |
+| `accessible_support_asset_ids` | `array` | - | UUIDs of the support assets the stakeholder has an access to. Replaces the list. |
 
 ## `update_ebios_feared_event`
 
@@ -2561,7 +2590,7 @@ Requires `risks.ebios_baseline.update`.
 | `essential_asset_id` | `string` | - | essential_asset_id |
 | `name` | `string` | - | name |
 | `description` | `string` | - | Description (HTML rich text) |
-| `dic_criterion` | `string` | - | DIC criterion impaired: confidentiality, integrity, availability. |
+| `dic_criterion` | `string` | - | Security criterion impaired: confidentiality, integrity, availability. |
 | `gravity_level` | `integer` | - | Gravity level on the assessment impact scale (e.g. 1-4 or 1-5). |
 | `gravity_justification` | `string` | - | Gravity justification (HTML rich text) |
 | `business_impacts` | `object` | - | Optional business impact breakdown. Accepts a JSON object with keys such as financial, legal, reputation, operational, human, environmental. |
@@ -2586,7 +2615,8 @@ Requires `risks.ebios_operational.update`.
 | `likelihood_v` | `integer` | - | ANSSI operational likelihood V1..V4 stored as integer 1..4 (M4bis Annex B). |
 | `likelihood_justification` | `string` | - | Likelihood justification (HTML rich text) |
 | `existing_controls` | `string` | - | Existing controls (HTML rich text) |
-| `mitre_version` | `string` | - | mitre_version |
+| `mitre_version` | `string` | - | Version of the MITRE ATT&CK catalogue the techniques of the scenario come from. Recorded by itself when the first MITRE technique is attached : leave it out. |
+| `targeted_support_asset_ids` | `array` | - | UUIDs of the support assets the scenario aims at. Replaces the list. |
 
 ## `update_ebios_pacs_measure`
 
@@ -2611,6 +2641,9 @@ Requires `risks.ebios_summary.update`.
 | `status` | `string` | - | Status: planned, in_progress, completed, cancelled, overdue. |
 | `progress_percentage` | `integer` | - | Progress in percent (0 to 100). |
 | `order` | `string` | - | order |
+| `linked_treatment_plan_ids` | `array` | - | UUIDs of the risk treatment plans the measure carries out. Replaces the list. |
+| `linked_baseline_gap_ids` | `array` | - | UUIDs of the baseline gaps of workshop 1 the measure closes. Replaces the list. |
+| `linked_requirement_ids` | `array` | - | UUIDs of the compliance requirements the measure meets. Replaces the list. |
 
 ## `update_ebios_risk_source`
 
@@ -2625,10 +2658,10 @@ Requires `risks.ebios_risk_source.update`.
 | `name` | `string` | - | name |
 | `description` | `string` | - | Description (HTML rich text) |
 | `category` | `string` | - | ANSSI risk source category: state, organized_crime, terrorist, activist, competitor, employee, service_provider, amateur, natural, other. |
-| `motivation_level` | `integer` | - | 1 (low) to 4 (very strong). Drives the ANSSI threat level Grid A. |
+| `motivation_level` | `integer` | - | How much the source wants to reach its objectives : 1 low, 2 moderate, 3 high, 4 very high. With resources_level, gives the ANSSI threat level (grid A). Leave it out while it is not assessed. |
 | `motivation_description` | `string` | - | Motivation description (HTML rich text) |
-| `resources_level` | `integer` | - | 1 (limited) to 4 (unlimited). Drives the ANSSI threat level Grid A. |
-| `activity_level` | `integer` | - | Observed activity 1 to 4. Activity >= 3 majorates the threat level by one (capped at V4). |
+| `resources_level` | `integer` | - | The means the source can put in : 1 limited, 2 moderate, 3 significant, 4 unlimited. |
+| `activity_level` | `integer` | - | How often sources of this kind are seen at work in the sector : 1 low, 2 moderate, 3 high, 4 very high. From 3, the threat level goes up by one (capped at V4). |
 | `is_retained` | `string` | - | is_retained |
 | `retention_justification` | `string` | - | Retention justification (HTML rich text) |
 | `is_from_catalog` | `string` | - | is_from_catalog |
@@ -2643,8 +2676,12 @@ Requires `risks.ebios_baseline.update`.
 | --- | --- | --- | --- |
 | `id` | `string` | yes | UUID of the object to update |
 | `assessment_id` | `string` | - | assessment_id |
-| `dic_summary` | `string` | - | DIC needs summary (HTML rich text) |
+| `dic_summary` | `string` | - | Security needs summary (HTML rich text) |
 | `status` | `string` | - | Baseline status: draft, in_progress, completed. |
+| `business_value_ids` | `array` | - | UUIDs of the activities the study protects (its business values). Replaces the list. |
+| `essential_asset_ids` | `array` | - | UUIDs of the essential assets the study protects. Replaces the list. Workshop 1 is validated once each of them has a feared event. |
+| `support_asset_ids` | `array` | - | UUIDs of the support assets these essential assets rely on. Replaces the list. |
+| `baseline_reference_ids` | `array` | - | UUIDs of the frameworks the organisation already applies (its security baseline). Replaces the list. |
 
 ## `update_ebios_sr_ov_pair`
 
@@ -2655,9 +2692,9 @@ Requires `risks.ebios_risk_source.update`.
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | UUID of the object to update |
-| `assessment_id` | `string` | - | assessment_id |
-| `risk_source_id` | `string` | - | risk_source_id |
-| `targeted_objective_id` | `string` | - | targeted_objective_id |
+| `assessment_id` | `string` | - | Optional : the study of the targeted objective, taken from it when left out. |
+| `risk_source_id` | `string` | - | Optional : the risk source of the targeted objective, taken from it when left out. |
+| `targeted_objective_id` | `string` | - | UUID of the targeted objective. The pair is this objective and the risk source it belongs to. |
 | `relevance` | `string` | - | SR/OV relevance: low, medium, high, critical. Combined with risk_source.threat_level to produce priority_score. |
 | `relevance_justification` | `string` | - | Relevance justification (HTML rich text) |
 | `is_retained` | `string` | - | is_retained |
@@ -2684,6 +2721,7 @@ Requires `risks.ebios_strategic.update`.
 | `is_retained` | `string` | - | is_retained |
 | `retention_justification` | `string` | - | retention_justification |
 | `consolidated_risk_id` | `string` | - | consolidated_risk_id |
+| `targeted_feared_event_ids` | `array` | - | UUIDs of the feared events of workshop 1 the scenario leads to. Replaces the list. |
 
 ## `update_ebios_study_framework`
 
@@ -2698,11 +2736,14 @@ Requires `risks.ebios_assessment.update`.
 | `mission_statement` | `string` | - | Mission statement (HTML rich text) |
 | `business_perimeter` | `string` | - | Business perimeter (HTML rich text) |
 | `technical_perimeter` | `string` | - | Technical perimeter (HTML rich text) |
-| `temporal_perimeter` | `string` | - | temporal_perimeter |
+| `temporal_perimeter` | `string` | - | Temporal perimeter (HTML rich text) |
 | `financial_envelope` | `string` | - | financial_envelope |
-| `assumptions` | `string` | - | assumptions |
-| `constraints` | `string` | - | constraints |
-| `expected_deliverables` | `string` | - | expected_deliverables |
+| `participant_ids` | `array` | - | UUIDs of the users of the organisation who take part in the study. Replaces the list. |
+| `participants_external` | `array` | - | The people from outside the organisation who take part in the study : a list of {name, role, organization} entries, each a text of 150 characters at most, the name required. Replaces the list. |
+| `applicable_framework_ids` | `array` | - | UUIDs of the frameworks the study must take into account. Replaces the list. |
+| `assumptions` | `string` | - | Assumptions (HTML rich text) |
+| `constraints` | `string` | - | Constraints (HTML rich text) |
+| `expected_deliverables` | `string` | - | Expected deliverables (HTML rich text) |
 | `status` | `string` | - | Study framework status: draft, validated. |
 
 ## `update_ebios_summary`
@@ -2737,6 +2778,8 @@ Requires `risks.ebios_risk_source.update`.
 | `category` | `string` | - | ANSSI objective category: lucrative, strategic, terrorist, ideological, revenge, ludic, other. |
 | `is_retained` | `string` | - | is_retained |
 | `order` | `string` | - | order |
+| `targeted_feared_event_ids` | `array` | - | UUIDs of the feared events of workshop 1 the objective would cause. Replaces the list. |
+| `targeted_essential_asset_ids` | `array` | - | UUIDs of the essential assets the objective aims at. Replaces the list. |
 
 ## `update_ebios_workshop`
 

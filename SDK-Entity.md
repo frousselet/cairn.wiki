@@ -53,9 +53,20 @@ should filter; `BaseModel` for a shared catalogue that everyone sees. Both give
 a UUID primary key, timestamps, `created_by`, a lifecycle and versioning.
 
 A child entity that has no perimeter of its own inherits its parent's, and the
-path has to be **declared** on the viewset. See
-[rest-endpoint.md](SDK-REST-Endpoint#3-declare-tenancy-do-not-assume-it) : the
-failure mode when you forget is silent.
+path has to be **declared on the model** :
+
+```python
+class SupplierContact(models.Model):
+    scope_parent_lookup = "supplier__scopes"   # the ORM path to the parent's scopes
+```
+
+`core/scoping.py` resolves it for the lists, the single-record views, the
+generic transition and history endpoints, the REST API and the MCP server at
+once. A model that hangs under a scoped record and declares nothing fails
+`core/tests/test_scoping.py` : either declare the path, or add the model to the
+test's list of exceptions with the reason. See
+[rest-endpoint.md](SDK-REST-Endpoint#3-declare-tenancy-do-not-assume-it) for the
+REST side.
 
 ```bash
 python manage.py makemigrations
@@ -104,11 +115,42 @@ The mixins carry most of it : `SortableListMixin` for server-side sorting
 persisted per user, `ScopeFilterMixin` for tenancy, `CreatedByMixin` on create,
 `LifecycleStepperMixin` on the detail view.
 
+A view that is not a generic detail / update / delete view and takes the
+identifier of a record from the request (a transition, a comment, a row added
+under a parent) fetches it with `core.scoping.get_scoped_object_or_404` :
+
+```python
+review = get_scoped_object_or_404(request.user, ManagementReview, pk=pk)
+```
+
+It is Django's `get_object_or_404` with the user in front, and it answers `404`
+for a record filed outside the user's scopes. Django's own helper is refused in
+view modules by `core/tests/test_scoping.py`.
+
 The detail page follows the platform's layout convention : a two-column card
 layout, main content left and a sticky metadata sidebar right, with collapsible
 sections rather than tabs. See [ui-conventions.md](SDK-UI-Conventions).
 
-Add the entry to the navigation (`core/navigation.py`).
+A new entity is built to the [usability standard](SDK-Usability-Standard) from
+the start : a creation form of six fields at most that lands on the record, an
+edit form whose steps are sections, a `COMPLETENESS` on the model, and a detail
+page that lists what is missing and edits one card at a time. That page walks
+the eight steps, with scopes and the assets module as the examples.
+
+Add the entry to the navigation : one `NavItem` in the right section of `MENU`
+(`core/navigation.py`). The sidebar and the breadcrumb of the entity's pages
+both come from it, and the entry is shown to the users its list view lets in
+(`permission_required`), so there is nothing to add to a template. A register
+people work in goes in its area's section; a catalog or a type set up once goes
+in *Reference data*. Another list of a subject that already has an entry is a
+`NavView` of that entry, not a new line.
+
+The sidebar marks the entry whose address is the longest prefix of the page's.
+A page of the entity whose address does not start with the entry's (a row of
+a record edited under its own path, `/risks/ebios/...` for the rows of an EBIOS
+RM study) is claimed by the entry with `prefixes=("/risks/ebios/",)`.
+`core/tests/test_sidebar_nav.py` walks every page address of the modules and
+fails on one that marks no entry.
 
 ## 5. The REST endpoint
 
@@ -186,8 +228,9 @@ spec ──▶ model ──▶ migration ──▶ lifecycle ──▶ permissio
 - [ ] Lifecycle declared and registered, or the default deliberately kept
 - [ ] Permissions registered and migrated
 - [ ] List, detail, create, update, delete views, with the stepper on detail
+- [ ] Built to the usability standard, and listed in `core/tests/test_usability_standard.py`
 - [ ] Navigation entry added
-- [ ] REST endpoint with tenancy declared
+- [ ] Tenancy declared : `scope_parent_lookup` on a child model, `ScopeFilterAPIMixin` on the REST class, the scoped fetch in custom views
 - [ ] MCP tools, full set
 - [ ] Strings wrapped and translated; `compilemessages` passes
 - [ ] Seed data exercises every field

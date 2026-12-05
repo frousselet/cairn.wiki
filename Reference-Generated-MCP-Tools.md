@@ -8,20 +8,22 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](Reference-MCP-Server).
 
-**736 tools** are registered, across **9 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**825 tools** are registered, across **11 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
 | Module | Tools | Parameter reference |
 | --- | --- | --- |
-| Assets | 136 | [mcp-tools-assets.md](Reference-Generated-MCP-Tools-Assets) |
+| Assets | 138 | [mcp-tools-assets.md](Reference-Generated-MCP-Tools-Assets) |
 | Compliance | 64 | [mcp-tools-compliance.md](Reference-Generated-MCP-Tools-Compliance) |
-| Governance and context | 126 | [mcp-tools-context.md](Reference-Generated-MCP-Tools-Context) |
-| General | 15 | [mcp-tools-general.md](Reference-Generated-MCP-Tools-General) |
+| Governance and context | 130 | [mcp-tools-context.md](Reference-Generated-MCP-Tools-Context) |
+| Controls | 34 | [mcp-tools-controls.md](Reference-Generated-MCP-Tools-Controls) |
+| Documents | 33 | [mcp-tools-documents.md](Reference-Generated-MCP-Tools-Documents) |
+| General | 20 | [mcp-tools-general.md](Reference-Generated-MCP-Tools-General) |
 | Incidents | 103 | [mcp-tools-incidents.md](Reference-Generated-MCP-Tools-Incidents) |
-| Reports and management review | 18 | [mcp-tools-reports.md](Reference-Generated-MCP-Tools-Reports) |
-| Risks | 222 | [mcp-tools-risks.md](Reference-Generated-MCP-Tools-Risks) |
-| System and administration | 10 | [mcp-tools-system.md](Reference-Generated-MCP-Tools-System) |
+| Reports and management review | 19 | [mcp-tools-reports.md](Reference-Generated-MCP-Tools-Reports) |
+| Risks | 223 | [mcp-tools-risks.md](Reference-Generated-MCP-Tools-Risks) |
+| System and administration | 19 | [mcp-tools-system.md](Reference-Generated-MCP-Tools-System) |
 | Trust Center | 42 | [mcp-tools-trust-center.md](Reference-Generated-MCP-Tools-Trust-Center) |
 
 ## Assets
@@ -30,6 +32,8 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | --- | --- | --- |
 | `asset_dependency_allowed_transitions` | `assets.dependency.read` | List the lifecycle transitions the caller may perform on a asset dependency from its current state. |
 | `asset_group_allowed_transitions` | `assets.group.read` | List the lifecycle transitions the caller may perform on a asset group from its current state. |
+| `attach_certificate_file` | `assets.certificate.update` | Attach or replace the signed PDF of a certificate. The file is sent through the MCP file extension (inline or uploaded); only a PDF of at most 25 MB is accepted, checked on its bytes as the web form does. |
+| `attach_contract_file` | `assets.contract.update` | Attach or replace the signed PDF of a contract. The file is sent through the MCP file extension (inline or uploaded); only a PDF of at most 25 MB is accepted, checked on its bytes as the web form does. |
 | `batch_create_asset_dependencys` | `assets.dependency.create` | Create or upsert multiple asset dependencys in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
 | `batch_create_asset_groups` | `assets.group.create` | Create or upsert multiple asset groups in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
 | `batch_create_asset_valuations` | `assets.essential_asset.create` | Create or upsert multiple asset valuations in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
@@ -280,6 +284,7 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `delete_scope` | `context.scope.delete` | Delete a scope |
 | `delete_site` | `context.site.delete` | Delete a site |
 | `delete_stakeholder` | `context.stakeholder.delete` | Delete a stakeholder |
+| `delete_stakeholder_feedback` | `context.stakeholder_feedback.delete` | Delete a stakeholder feedback. |
 | `delete_swot_analysis` | `context.swot.delete` | Delete a swot analysis |
 | `delete_swot_item` | `context.swot.delete` | Delete a swot item |
 | `delete_swot_strategy` | `context.swot.delete` | Delete a swot strategy |
@@ -305,6 +310,7 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `get_site` | `context.site.read` | Get a site by ID |
 | `get_site_history` | `context.site.read` | Return the change history of a site: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
 | `get_stakeholder` | `context.stakeholder.read` | Get a stakeholder by ID |
+| `get_stakeholder_feedback` | `context.stakeholder_feedback.read` | Get a stakeholder feedback by ID, with its completeness : what its page lists under 'To complete' (the severity to assess, the response to write once it is addressed). |
 | `get_stakeholder_history` | `context.stakeholder.read` | Return the change history of a stakeholder: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
 | `get_swot_analysis` | `context.swot.read` | Get a swot analysis by ID |
 | `get_swot_analysis_history` | `context.swot.read` | Return the change history of a swot analysis: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
@@ -347,6 +353,7 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `transition_scope` | `context.scope.read` | Change the lifecycle state of a scope (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `transition_site` | `context.site.read` | Change the lifecycle state of a site (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `transition_stakeholder` | `context.stakeholder.read` | Change the lifecycle state of a stakeholder (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_stakeholder_feedback` | `context.stakeholder_feedback.read` | Change the lifecycle step of a stakeholder feedback (draft -> pending -> validated -> archived). Submitting asks for context.stakeholder_feedback.update, validating and archiving for context.stakeholder_feedback.approve. |
 | `transition_swot_analysis` | `context.swot.read` | Change the lifecycle state of a swot analysis (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `transition_swot_item` | `context.swot.read` | Change the lifecycle state of a swot item (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `transition_swot_strategy` | `context.swot.read` | Change the lifecycle state of a swot strategy (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
@@ -361,24 +368,107 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `update_scope` | `context.scope.update` | Update an existing scope |
 | `update_site` | `context.site.update` | Update an existing site |
 | `update_stakeholder` | `context.stakeholder.update` | Update an existing stakeholder |
+| `update_stakeholder_feedback` | `context.stakeholder_feedback.update` | Update a stakeholder feedback : what was received, its assessment (sentiment, severity) and its handling (status, response, linked issues and expectations). 'status' is the handling (new\|under_review\|addressed\|closed), not the lifecycle step : move that with transition_stakeholder_feedback. |
 | `update_swot_analysis` | `context.swot.update` | Update an existing swot analysis |
 | `update_swot_item` | `context.swot.update` | Update an existing swot item |
 | `update_swot_strategy` | `context.swot.update` | Update an existing swot strategy |
+
+## Controls
+
+| Tool | Permission | Description |
+| --- | --- | --- |
+| `add_control_test_run_evidence` | `controls.test.update` | Attach an evidence file to a control test run while it is in progress (RG-CTL-13). The file is sent through the MCP file extension (inline or uploaded); Cairn stamps its size and SHA-256, and the file can no longer change once the run is submitted. Accepted : .pdf, .doc, .docx, .xls, .xlsx, .csv, .txt, .log, .json, .xml, .eml, .msg, .png, .jpg, .jpeg, .zip, .gz, .7z, .odt, .ods, up to 25 MB. |
+| `batch_create_control_test_runs` | `controls.test.create` | Record several runs (in progress) in one call (max 500). Every test_id must be an active test within the caller's scopes, or nothing is created. |
+| `batch_create_control_tests` | `controls.test.create` | Create or upsert several draft control tests in one call (max 500). Every control_id must be a control within the caller's scopes and not retired, or nothing is created. |
+| `batch_create_controls` | `controls.control.create` | Create or upsert several proposed controls in one call (max 500). Every link must be within the caller's scopes and linkable, or nothing is created. Pass 'match_on' (e.g. ["name"]) to update matching controls instead of duplicating them. |
+| `control_allowed_transitions` | `controls.control.read` | List the lifecycle transitions the caller may perform on a control from its current state. |
+| `control_test_allowed_transitions` | `controls.test.read` | List the lifecycle transitions the caller may perform on a control test from its current state. |
+| `control_test_run_allowed_transitions` | `controls.test.read` | List the lifecycle transitions the caller may perform on a control test run from its current state. |
+| `create_control` | `controls.control.create` | Create a proposed (draft) control: a durable practice the organisation operates, with its theme, nature, owner, scopes and links to requirements, risks, treatment plans, PACS measures, support assets, objectives and documents. Only its name is required: get_control returns what it still needs ('completeness'), and its description is asked before it is planned or declared implemented. Effectiveness is derived from validated test runs and cannot be set. Plan it or declare it implemented with transition_control. To bootstrap a register from a framework, prefer create_controls_from_requirements. |
+| `create_control_test` | `controls.test.create` | Create a draft test of a control: method, procedure, acceptance criteria, frequency and default tester. Only the control and the name are required : get_control_test lists what the test still needs ('completeness'). Activate it with transition_control_test(target_state='active') once the control is planned or implemented and the procedure and acceptance criteria are written (RG-CTL-06); the next due date is then derived (RG-CTL-07). |
+| `create_control_test_run` | `controls.test.create` | Record a run (in progress) of an active control test. Fill the result and observations, attach evidence through the web form, then submit it with transition_control_test_run(target_state='in_review'): from then on its content is frozen (RG-CTL-09) and someone other than its performer validates it (RG-CTL-11). |
+| `create_controls_from_requirements` | `controls.control.create` | Bootstrap a control register from a framework (RG-CTL-05): for each selected applicable requirement that no control covers yet, create one proposed (draft) control named after the requirement, with its description as a starting point, the requirement linked and the framework's scopes. Requirements already covered (by a control in any step) or not applicable are skipped and reported; existing controls are never linked. Needs controls.control.create and compliance.framework.read on a framework within your scopes. |
+| `delete_control` | `controls.control.delete` | Delete a proposed (draft) control that has no test. A control past draft, or with tests, is retired instead with transition_control(target_state='archived', comment=...). |
+| `delete_control_test` | `controls.test.delete` | Delete a draft control test that has no run. An active test is retired instead with transition_control_test(target_state='archived', comment=...). |
+| `delete_control_test_run` | `controls.test.delete` | Delete a run that is still in progress (draft), with its evidence. A submitted or validated run is withdrawn instead with transition_control_test_run(target_state='archived', comment=...) and stays readable. |
+| `get_control` | `controls.control.read` | Get a control by ID |
+| `get_control_effectiveness` | `controls.control.read` | Explain a control's effectiveness (RG-CTL-14): the derived verdict (effective, partially_effective, not_effective, not_tested) and its date, and, for each active test, its latest validated run (result, date, reviewer) and next due date. 'is_effectiveness_stale' is true when the verdict rests on an overdue test (RG-CTL-15): the last verdict is kept, never silently downgraded. |
+| `get_control_history` | `controls.control.read` | Return the change history of a control: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_control_test` | `controls.test.read` | Get a control test by ID |
+| `get_control_test_history` | `controls.test.read` | Return the change history of a control test: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_control_test_run` | `controls.test.read` | Get one control test run by ID: result, period, sample, observations, performer, review stamps, the finding raised from it, its evidence files (name, size, SHA-256 and the permission-checked download URL; the bytes themselves are not returned) and what it still needs before it is submitted ('completeness'). |
+| `get_control_test_run_history` | `controls.test.read` | Return the change history of a control test run: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_requirement_coverage` | `controls.control.read` | Read how a framework is covered by controls, the data behind the Statement of Applicability (RG-CTL-18): for each applicable, reportable requirement, its planned or implemented controls with their state and effectiveness, and an implementation summary (implemented, partial, planned, none). Proposed and retired controls never count; only the controls within your scopes are listed. 'totals' counts requirements per summary. |
+| `list_control_test_runs` | `controls.test.read` | List control test runs with optional search and filters |
+| `list_control_tests` | `controls.test.read` | List control tests with optional search and filters |
+| `list_controls` | `controls.control.read` | List controls with optional search and filters |
+| `list_my_control_tests_due` | `controls.test.read` | List the active control tests the authenticated user has to perform soon: those they are the tester of, or whose control they own when the test has no tester (the reminder recipients). Includes overdue tests; soonest due first. Record a run with create_control_test_run(test_id=...). |
+| `list_overdue_control_tests` | `controls.test.read` | List the active control tests whose next due date has passed (RG-CTL-07), oldest due first, within your scopes: the control, the tester, the due date and the latest validated run. Overdue is derived, never a lifecycle step. |
+| `raise_finding_from_run` | `controls.test.approve` | Raise a finding in the nonconformity register from a validated partial or failed test run (RG-CTL-16): source 'control_test', linked to the run, the run's observations as its description, the control's requirements as its related requirements, and the authenticated user as the person who raised it. Offered once per run: a second call is refused. The finding type is a judgement the caller makes. |
+| `transition_control` | `controls.control.read` | Change the lifecycle state of a control (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_control_test` | `controls.test.read` | Change the lifecycle state of a control test (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_control_test_run` | `controls.test.read` | Move a test run through its lifecycle, as the authenticated user: 'in_review' (submit; needs a result, and observations for a partial or failed one, RG-CTL-10), 'draft' (send back, approve, comment required), 'validated' (approve; refused to the run's performer, superusers included, RG-CTL-11; recomputes the test's next due date and the control's effectiveness, RG-CTL-12), 'archived' (withdraw a validated run or cancel a draft, comment required). |
+| `update_control` | `controls.control.update` | Update a control's identity and links (any step but retired). Each *_ids array replaces the current links; links already in place survive their target leaving a linkable step. Effectiveness, its date and the lifecycle step are not writable: use transition_control. |
+| `update_control_test` | `controls.test.update` | Update a control test. Changing the frequency or the first due date recomputes the derived next due date. The control cannot change once the test has runs. The lifecycle step is not writable: use transition_control_test. |
+| `update_control_test_run` | `controls.test.update` | Update a run while it is in progress (draft). From 'in_review' on its content (performer, date, period, sample, result, observations) is frozen and any change is refused (RG-CTL-09). The test a run belongs to never changes. |
+
+## Documents
+
+| Tool | Permission | Description |
+| --- | --- | --- |
+| `acknowledgement_campaign_allowed_transitions` | `documents.acknowledgement.read` | List the lifecycle transitions the caller may perform on a acknowledgement campaign from its current state. |
+| `add_campaign_newcomers` | `documents.acknowledgement.update` | Re-resolve the audience of a running acknowledgement campaign (RG-DOC-15): creates a pending row, and sends the request, to every user, group member or role assignee who has no row yet. Existing rows are never touched. Recorded in the campaign history. |
+| `batch_create_acknowledgement_campaigns` | `documents.acknowledgement.create` | Create or upsert several draft acknowledgement campaigns in one call (max 500). Every policy_version_id must be within the caller's scopes, or nothing is created. |
+| `batch_create_policy_versions` | `documents.policy.create` | Create or upsert several draft document versions in one call (max 500). Every policy_id must be a document within the caller's scopes, or nothing is created. Pass 'match_on' (e.g. ["policy_id", "version_label"]) to update matching drafts instead of duplicating them; a submitted version refuses any content change. |
+| `batch_create_policys` | `documents.policy.create` | Create or upsert multiple policys in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `create_acknowledgement_campaign` | `documents.acknowledgement.create` | Create a draft acknowledgement campaign asking an audience (users, groups, roles) to confirm they have read one version of a document. With no audience given, it takes the roles the document is addressed to. Nothing is sent until the campaign is launched with transition_acknowledgement_campaign(target_state='running'), which requires the version to be in force and an audience, and resolves it once into one row per active person; get_acknowledgement_campaign lists what is still missing ('completeness'). |
+| `create_policy` | `documents.policy.create` | Create a new policy |
+| `create_policy_version` | `documents.policy.create` | Create a draft version of a document. Prefer new_policy_version, which proposes the next label and copies the content of the version in force. The PDF is attached through the web form only. |
+| `delete_acknowledgement_campaign` | `documents.acknowledgement.delete` | Delete a acknowledgement campaign |
+| `delete_policy` | `documents.policy.delete` | Delete a policy |
+| `delete_policy_version` | `documents.policy.delete` | Delete a policy version |
+| `excuse_policy_acknowledgement` | `documents.acknowledgement.update` | Excuse a pending acknowledgement row (a leaver, a long absence) with a mandatory reason (RG-DOC-19). The row leaves the completion rate's denominator and keeps its history; it can never be changed again. |
+| `get_acknowledgement_campaign` | `documents.acknowledgement.read` | Get a acknowledgement campaign by ID |
+| `get_acknowledgement_campaign_history` | `documents.acknowledgement.read` | Return the change history of a acknowledgement campaign: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_campaign_progress` | `documents.acknowledgement.read` | Read the progress of an acknowledgement campaign: rows by status (pending, acknowledged, excused, expired, total) and the completion rate, an integer percentage computed as acknowledged / (all rows - excused rows) (RG-DOC-19), frozen once the campaign closes. |
+| `get_policy` | `documents.policy.read` | Get a policy by ID |
+| `get_policy_history` | `documents.policy.read` | Return the change history of a policy: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_policy_in_force` | `documents.policy.read` | Read the version of a document that is currently in force: its full content, label, approval (who approved it and when), effective date and PDF integrity hash, plus the document's next review date. 'version_in_force' is null when the document has none (never approved, withdrawn or retired). |
+| `get_policy_version` | `documents.policy.read` | Get one document version by ID with its full rich-text content, change summary, approval (who, when, effective from), supersession, and the SHA-256 and download URL of its PDF when one is attached. The PDF bytes themselves are not returned. |
+| `get_policy_version_history` | `documents.policy.read` | Return the change history of a policy version: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `list_acknowledgement_campaigns` | `documents.acknowledgement.read` | List acknowledgement campaigns with optional search and filters |
+| `list_policy_versions` | `documents.policy.read` | List policy versions with optional search and filters |
+| `list_policys` | `documents.policy.read` | List policys with optional search and filters |
+| `new_policy_version` | `documents.policy.update` | Draft the next version of a document from its version in force (RG-DOC-05): proposes the next label (minor: 1.2 -> 1.3, major: 1.2 -> 2.0), copies the in-force content and PDF into a new draft, and leaves the change summary empty (write it before submitting). On a document with no version yet it drafts 1.0. Then edit it with update_policy_version and submit it with transition_policy_version(target_state='in_review'). |
+| `policy_allowed_transitions` | `documents.policy.read` | List the lifecycle transitions the caller may perform on a policy from its current state. |
+| `policy_version_allowed_transitions` | `documents.policy.read` | List the lifecycle transitions the caller may perform on a policy version from its current state. |
+| `record_policy_review` | `documents.policy.approve` | Record that an active document was reviewed and needs no change (RG-DOC-13): stamps the review date and reviewer, recomputes the next review date from today, and records the comment in the document history. Closes a review cycle without issuing a new version. |
+| `transition_acknowledgement_campaign` | `documents.acknowledgement.read` | Change the lifecycle state of a acknowledgement campaign (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_policy` | `documents.policy.read` | Change the lifecycle state of a policy (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_policy_version` | `documents.policy.read` | Change the lifecycle state of a policy version (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `update_acknowledgement_campaign` | `documents.acknowledgement.update` | Update an acknowledgement campaign. Everything is editable in draft; once launched, the target version, the statement and the audience are fixed (RG-DOC-15) and only the name, message, due date and scopes may change. |
+| `update_policy` | `documents.policy.update` | Update an existing policy |
+| `update_policy_version` | `documents.policy.update` | Update a document version. While the version is a draft, its label, content, change summary and effective date are editable. From 'in_review' onward the content, label and change summary are frozen (RG-DOC-02) and any change to them is refused. The document a version belongs to never changes. |
 
 ## General
 
 | Tool | Permission | Description |
 | --- | --- | --- |
+| `acknowledge_policy_version` | - | Acknowledge, as the authenticated user, a document version one has been asked to read (RG-DOC-16 / RG-DOC-17). Records the time, the confirmed statement and the 'mcp' channel on a write-once row. Only the addressee can acknowledge their own row: nobody, an administrator included, can acknowledge on someone else's behalf. Only act on the user's explicit confirmation that they have read the document. |
 | `ask_assistant` | - | Ask Cairn's natural-language assistant a read-only question about GRC data (e.g. 'Which decisions were made at the last management review?'). Requires the optional AI assistant to be enabled (AI_ASSISTANT_ENABLED). The answer cites real records; data access enforces the caller's permissions. |
 | `check_for_updates` | - | Report whether a newer Cairn release is published than the one this instance runs. Returns 'state' ('outdated', 'current', 'unknown' when GitHub cannot be reached or the build carries no release number, 'disabled' when the check is switched off), the running version, the latest published version and the URL of its release notes. |
 | `create_saved_filter` | - | Save a named list filter for the current user. `query` is the list's filter query string; `view_key` is the list key (e.g. context.issue). |
 | `delete_saved_filter` | - | Delete one of the current user's saved list filters by id. |
+| `get_accessibility_statement` | - | Read what Cairn states about its own accessibility, as the About dialog shows it : 'standard', 'version' and 'level' (the level the product is built to meet), 'conformance' ('not_assessed' until a person has evaluated the product against every criterion; otherwise 'fully_conformant', 'partially_conformant' or 'non_conformant'), 'target' and 'limits' (the two sentences of the statement), 'checks' (the automated checks run on every change, each with the file of the repository that runs it) and 'report_url' (where to report a barrier). Automated checks never prove conformance : do not report the product as conformant unless 'conformance' says so. |
 | `get_dashboard_layout` | - | Get the currently authenticated user's home-dashboard widget layout (ordered list of {key, id, size, visible, zone, params}) and the catalogue of available widgets with their allowed sizes. `id` is the widget type and `key` is the per-instance id. A size is a 'WxH' tile token: width W in 1..4 quarter-columns (1=1/4 .. 4=full width) by height H in 1..4 fixed row units, e.g. '2x1' or '4x2'. A widget with `multiple: true` (e.g. 'indicator') can appear several times, each instance carrying its own `params` (the indicator widget takes `{indicator: <id>, show_chart: bool}`). |
+| `get_glossary` | - | The vocabulary of the application : each notion under the one name the interface gives it (essential asset, stakeholder, control...), a plain definition, the other names people know it by, and the acronyms spelled out (ISMS, RTO, SPOF...). Use it to speak the words the user sees on screen, and to map a word they use (asset, audit, CIA) to the name the product uses. No permission required : it holds no record. |
 | `get_me` | - | Get information about the currently authenticated user, including capability flags: 'can_override_import_dates' (may set created_at / updated_at on import) and 'can_create_users'. |
-| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, batch, workflow, permissions, examples, users |
+| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users |
 | `kanban_board` | - | Get the unified To do / Doing / Done board aggregating action plans, treatment actions, audits and risk assessments (read-only) |
 | `list_dependencies` | - | List the third-party open source components this Cairn instance is built on : name, owner (the organisation publishing it), resolved version, official repository URL and what each one is used for. Same registry as the About modal. Optionally filtered by group. |
+| `list_my_pending_acknowledgements` | - | List the documents the authenticated user has been asked to acknowledge and has not yet, soonest deadline first: the campaign, the document and version, the due date, and the exact statement to confirm. Needs no permission: every user sees their own requests. Read the text with get_policy_version(policy_version_id) before acknowledging. |
 | `list_notifications` | - | List the currently authenticated user's in-app notifications (most recent first), with the unread count. Set unread_only=true to only return unread notifications. |
+| `list_policy_acknowledgements` | - | List acknowledgement rows (one per addressee and campaign): the caller's own rows, plus the rows of the campaigns within their scopes when they hold documents.acknowledgement.read. Rows are write-once evidence and have no update or delete tool. |
 | `list_saved_filters` | - | List the current user's saved list filters (own + shared). Optional view_key (e.g. 'context.issue') narrows to one list. |
 | `mark_all_notifications_read` | - | Mark all of the authenticated user's unread notifications as read. |
 | `mark_notification_read` | - | Mark one of the authenticated user's notifications as read. |
@@ -507,8 +597,9 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `generate_management_review_docx` | `reports.report.create` | Generate a management review meeting minutes document (Word) covering ISO 27001 clause 9.3 inputs: action plans, issues, stakeholders, security performance, risks, and improvement opportunities |
 | `generate_management_review_pptx` | `reports.report.create` | Generate a management review presentation (PowerPoint) covering ISO 27001 clause 9.3 inputs: action plans, issues, stakeholders, security performance, risks, and improvement opportunities |
 | `generate_soa_report` | `reports.report.create` | Generate a Statement of Applicability (SoA) PDF report for one or more frameworks |
-| `get_management_review` | `reports.management_review.read` | Get a management review by ID. |
-| `list_isms_changes` | `reports.management_review.read` | List ISMS changes decided during management reviews (ISO 27001:2022 clause 9.3.3). |
+| `get_management_review` | `reports.management_review.read` | Get a management review by ID, with "completeness" : what its closure waits for (an owner and a due date on every decision) and what is advised (the approver, the agenda, the participants, the next review date, the executive summary once held). |
+| `get_management_review_decision` | `reports.management_review.read` | Get a decision of a management review (ISO 27001:2022 clause 9.3.3) by ID, with "completeness" : what it still needs (an owner and a due date, which the closure of its review waits for) and what is advised (the rationale; the implementation date and evidence once implemented). |
+| `list_isms_changes` | `reports.management_review.read` | List ISMS changes decided during management reviews (ISO 27001:2022 clause 9.3.3), with affected_document_ids : the governed documents (documents.Policy) each change requires to revise. |
 | `list_management_review_decisions` | `reports.management_review.read` | List decisions (ISO 27001:2022 clause 9.3.3 outputs). Filter by review or status. |
 | `list_management_reviews` | `reports.management_review.read` | List management reviews (ISO 27001:2022 clause 9.3). Filter by status or scope. |
 | `list_reports` | `reports.report.read` | List generated reports, optionally filtered by report_type |
@@ -650,6 +741,7 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `get_risk_assessment_history` | `risks.assessment.read` | Return the change history of a risk assessment: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
 | `get_risk_criteria` | `risks.criteria.read` | Get a risk criteria by ID |
 | `get_risk_criteria_history` | `risks.criteria.read` | Return the change history of a risk criteria: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_risk_heatmap` | `risks.risk.read` | Count the risks within your scopes on the likelihood x impact grid (the risk heat map), for one risk assessment or all of them, at the initial, current (default) or residual stage. Each cell lists up to five of its risks and carries the risk level Cairn computed from the risk criteria (the most severe of the cell), named and coloured by those criteria in `levels`; risks rated under several criteria are counted without a level. Risks not yet rated at that stage are counted apart. Hosts that support MCP Apps show it as a grid. |
 | `get_risk_history` | `risks.risk.read` | Return the change history of a risk: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
 | `get_risk_level` | `risks.criteria.read` | Get a risk level by ID |
 | `get_risk_treatment_plan` | `risks.treatment.read` | Get a risk treatment plan by ID |
@@ -747,16 +839,25 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 
 | Tool | Permission | Description |
 | --- | --- | --- |
+| `batch_create_mcp_skills` | `system.mcp_skill.create` | Create or upsert multiple mcp skills in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `create_mcp_skill` | `system.mcp_skill.create` | Create a new mcp skill |
 | `create_user` | `system.users.create` | Provision a new user via the invitation flow so it can be referenced as an owner / reviewer. No password is accepted: the account is created with an unusable password and the response returns an 'activation_url' the invitee follows to set their first credential. 'groups' are role / group names that must already exist (use list_groups). Requires the system.users.create permission. |
+| `delete_mcp_skill` | `system.mcp_skill.delete` | Delete a mcp skill |
 | `get_company_settings` | `system.config.read` | Get the company settings (name, application name, AI assistant name, address, accent colour, whether the company logo replaces the Cairn logo) |
 | `get_group` | `system.groups.read` | Get group details including permissions |
+| `get_mcp_skill` | `system.mcp_skill.read` | Get a mcp skill by ID |
+| `get_mcp_skill_history` | `system.mcp_skill.read` | Return the change history of a mcp skill: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
 | `get_user` | `system.users.read` | Get detailed information about a user |
 | `list_access_logs` | `system.audit_trail.read` | List access logs (authentication events) |
 | `list_assistant_feedback` | `system.assistant_feedback.read` | List user feedback on Ask Cairn answers (thumbs up/down and optional comment), with the original question, language and the LLM response. Read-only; for quality analysis. Feedback already marked corrected is excluded unless include_resolved=true. |
 | `list_groups` | `system.groups.read` | List all groups |
+| `list_mcp_skills` | `system.mcp_skill.read` | List mcp skills with optional search and filters |
 | `list_permissions` | `system.groups.read` | List all available permissions |
 | `list_users` | `system.users.read` | List users with optional search |
+| `mcp_skill_allowed_transitions` | `system.mcp_skill.read` | List the lifecycle transitions the caller may perform on a mcp skill from its current state. |
+| `transition_mcp_skill` | `system.mcp_skill.read` | Change the lifecycle state of a mcp skill (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `update_company_settings` | `system.config.update` | Update company settings (name, application name, AI assistant name, address, accent colour, and/or whether the company logo replaces the Cairn logo) |
+| `update_mcp_skill` | `system.mcp_skill.update` | Update an existing mcp skill |
 
 ## Trust Center
 

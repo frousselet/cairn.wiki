@@ -80,6 +80,18 @@ What each mixin buys you:
 | `HistoryAPIMixin` | `GET .../<uuid>/history/` |
 | `BatchCreateMixin` | Batch creation, up to 500 objects, non-atomic with partial success reporting |
 
+Lists are paginated by `context.api.pagination.StandardPagination`, which
+gives every list a total order before cutting it into pages : an unordered
+queryset is served oldest first (`created_at`), and the primary key is appended
+to any order, including one chosen with `?ordering=`, as the final
+tie-breaker. Without it the pages of a list can repeat one row and never show
+another. You do not have to set an `ordering` on the viewset for that; set one
+when the list has a natural order of its own.
+
+A filter on a date-time field that takes a calendar date uses the `date`
+transform (`lookup_expr="date__gte"`, `"date__lte"`) : compared directly, the
+date is read as midnight and the last day of the range is left out.
+
 An entity that runs no lifecycle simply does not mix in `LifecycleAPIMixin`, and
 no `transition/` route is generated for it. Absence is the mechanism; there is
 no flag to remember.
@@ -94,7 +106,40 @@ method, which is usually wrong : add it to `custom_action_map` explicitly.
 
 The failure this guards against is **silent**. A child model with no
 `scope_parent_lookup` makes `ScopeFilterAPIMixin` a no-op, and the register is
-then readable from outside its perimeter with no error anywhere.
+then readable from outside its perimeter with no error anywhere. So is a
+viewset serving a scoped model without the mixin.
+
+Three declarations close it, and `core/tests/test_scoping.py` fails when one is
+missing :
+
+- the model declares its path to the scopes (`scope_parent_lookup`, see
+  [entity.md](SDK-Entity#1-the-model));
+- the viewset carries `ScopeFilterAPIMixin`. It restricts the queryset in
+  `get_queryset`, and again in `filter_queryset` for a viewset that writes its
+  own `get_queryset`, so a list and a single-record lookup are both covered;
+- a resource nested under a parent names it :
+  `scope_parent = (ComplianceAssessment, "assessment_pk")`. The parent is then
+  fetched within the user's scopes before any handler runs (and kept as
+  `self.parent_record`), so a row cannot be read, nor created, under the record
+  of another scope.
+
+An action that takes identifiers from the body (the frameworks a report is
+generated from) restricts them with `core.scoping.scoped_queryset(user, qs)`.
+
+**The relations a serializer writes are restricted too.** `ScopeFilterAPIMixin`
+passes every serializer it builds through `restrict_serializer_relations` :
+each writable relation to a scoped model accepts what the caller may select,
+plus what the record already holds, and a caller limited to some scopes must
+file what they create under one of them. An action that builds a serializer by
+hand does the same :
+
+```python
+serializer = restrict_serializer_relations(SupplierContactSerializer(data=request.data), request.user)
+```
+
+A class that serves an unscoped model but links it to scoped records (a Trust
+Center entry published from a document) carries `ReachableRelationsAPIMixin`
+on its own.
 
 The incidents module handles this by refusing at import time, in
 `__init_subclass__`, any viewset whose tenancy does not add up : scope-filtered

@@ -2,7 +2,7 @@
 
 `assets.models.contract.Contract`
 
-A contract is an autonomous, potentially multi-party document inside the **Documents** area of the Assets module. It is the first document type implemented; further types (standards, policies, procedures) will follow as sibling entities under the same area. A contract links one or more **parties** (supplier parties and client parties), carries a single attached **PDF**, and can host **amendments** (avenants) as child contracts. A future capability will extract the PDF content automatically via Ask Cairn.
+A contract is an autonomous, potentially multi-party document inside the **Documents** area of the Assets module. Contracts and certificates stay here; the ISMS's own governing documents (policies, procedures, standards, charters) live in the dedicated [Documents module](Specs-M7-Documents). A contract links one or more **parties** (supplier parties and client parties), carries a single attached **PDF**, and can host **amendments** (avenants) as child contracts. A future capability will extract the PDF content automatically via Ask Cairn.
 
 ## Fields
 
@@ -29,6 +29,26 @@ A contract is an autonomous, potentially multi-party document inside the **Docum
 | `version` | int | auto-incremented | Bumped on each major change |
 | `created_by` | relation | FK -> User | |
 | `created_at` / `updated_at` | datetime | auto | |
+
+## Creation, completion, completeness
+
+A contract follows the [usability standard](SDK-Usability-Standard).
+
+**Creation** asks for the title (required there : the model lets an imported
+contract go without one), the suppliers, the start and end dates, the signed
+document and the scopes (not asked with a single scope). The user lands on the
+page of the new contract.
+
+**The page** shows one card per section of its form, each with its own
+*Edit* : identity (title, amended contract, replaced contract, notes, scopes,
+tags), parties (suppliers, clients), terms (dates, amount, currency) and
+document.
+
+| Requirement | Met when | Blocking |
+| --- | --- | --- |
+| Link a supplier or a client | It has a supplier or a client | no |
+| Set the end date | `end_date` is set | no |
+| Attach the signed document | A PDF is attached | no |
 
 ## Enumerations
 
@@ -101,7 +121,7 @@ The serializer exposes `document_url` (the protected download path) but never th
 
 - `list_contracts` / `get_contract` / `create_contract` / `update_contract` / `delete_contract` / `batch_create_contracts`
 - `transition_contract` / `contract_allowed_transitions`
-- Parties and scopes are set via `scope_ids`, `supplier_ids`, `client_ids`. The PDF cannot be uploaded through MCP (binary payloads are out of scope for the JSON transport).
+- Parties and scopes are set via `scope_ids`, `supplier_ids`, `client_ids`. The PDF is attached with `attach_contract_file`, through the MCP file extension (`io.modelcontextprotocol/files`) : a PDF of at most 25 MB, checked on its bytes as the web form does.
 
 ## Permissions
 

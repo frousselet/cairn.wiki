@@ -12,7 +12,7 @@ deployable as one container behind one reverse proxy.
 | --- | --- | --- |
 | Language | Python 3.12 | The version CI pins and the image ships |
 | Framework | Django 5.2 LTS | Long-term support matters more than novelty for a platform that outlives audits |
-| Database | PostgreSQL 16 | JSON fields, real constraints, and a migration story |
+| Database | PostgreSQL 18 | JSON fields, real constraints, and a migration story. The major is fixed in the compose file and is the one CI runs the suite on |
 | Async | Django Channels 4 over ASGI | WebSocket push for the live dashboard |
 | Message layer / cache | Redis | Both the Channels layer and the shared cache; see below |
 | API | Django REST Framework | Plus `django-filter` and SimpleJWT |
@@ -22,14 +22,20 @@ deployable as one container behind one reverse proxy.
 | Auth | Session, JWT, OAuth 2.0, WebAuthn (`fido2`) | Four callers : browser, script, MCP client, passkey |
 | Server | uvicorn (ASGI), WhiteNoise for static | Three workers in the shipped image |
 
-`requirements.txt` is the authoritative list of Python distributions, and the
-front-end libraries are pinned by URL in the templates. `core/dependencies.py`
+`requirements.in` is the authoritative list of the Python distributions the
+project depends on directly, and `requirements.txt` the exact, hash-checked
+set that is installed : the image, CI and a developer's environment all run the
+same versions of everything, whenever they are built. Django is held on its
+current long-term support line (5.2, supported until April 2028), on Python
+3.14, the newest interpreter that line supports and the one the image and CI
+share. The front-end libraries are pinned by URL in the templates. `core/dependencies.py`
 describes both in one registry, with the official repository of each component :
 it is what the About dialog, `GET /api/v1/dependencies` and the
 `list_dependencies` MCP tool answer from. Python versions are resolved from the
 installed metadata rather than declared, and `core/tests/test_dependencies.py`
-fails if the registry drifts from `requirements.txt` or from the versions the
-templates actually load.
+fails if the registry drifts from `requirements.in` or from the versions the
+templates actually load, if a direct dependency is missing from the lock, or if
+the tests are running on another Django than the locked one.
 
 ## Redis is not optional
 
@@ -50,7 +56,45 @@ and the Trust Center rate limiter. Django's default per-process `LocMemCache`
 would make each of those locks local to one worker and silently ineffective.
 
 The test settings override both with in-memory equivalents, because the suite is
-single-process and must not need a live Redis.
+single-process and must not need a live Redis. So do the Docker-less development
+settings (`core.settings_local`).
+
+**Required is not the same as fatal.** Nothing in the cache is a record : it
+holds derived data (the latest release, an assistant briefing, a rate-limit
+counter, a lock). The cache backend is `core.cache.ResilientRedisCache`, which
+answers as an empty cache would when Redis is unreachable (a read misses, a
+write is dropped, `add()` reports that nothing was stored) and logs the outage
+once a minute, instead of raising on every call. A Redis restart therefore
+costs the coordination described above for its duration, not a server error on
+every page that touches the cache. The 2-second socket timeouts keep a silent
+Redis (a network partition, a frozen host) from holding each request for the
+kernel's connect timeout. The Channels layer already degraded the same way :
+a failed broadcast is logged and dropped.
+
+**A lock is the exception to "an empty cache".** `add()` reporting that nothing
+was stored is the right answer for a value, and the wrong one for a lock : a
+caller reads it as *someone else holds it*, and when nobody can reach the cache
+nobody holds anything. A job gated that way never runs again, which is how a
+new instance once stayed on its installation screen for ever. What takes a lock
+therefore goes through `core.cache.acquire_lock()`, which tells an unreachable
+cache from a held lock and falls back to a lock of its own process :
+
+| Job | With Redis | Redis unreachable |
+| --- | --- | --- |
+| Installation and upgrade (`core/onboarding/runner.py`) | One worker runs the migrations, the others watch its progress | Each worker that is asked starts the job; a PostgreSQL advisory lock makes them run one after the other, and the second finds nothing left to apply |
+| Detection of single points of failure | One worker per interval | Every worker, each interval (the detection is idempotent) |
+| Semantic index rebuild | One at a time | One per worker |
+
+The database lock of the installation is taken whatever the cache says : it is
+what makes two concurrent migrations impossible, the cache lock only decides
+who starts.
+
+One piece of state is deliberately **not** in Redis : the lifecycle definitions
+edited in the administration are cached in each worker process, because they
+are read on almost every request. A worker revalidates that cache against the
+table at most every `LIFECYCLE_CACHE_TTL` seconds (5 by default, one aggregate
+query), so an edit saved by one worker reaches the others within that delay
+rather than at their next restart.
 
 ## Applications
 

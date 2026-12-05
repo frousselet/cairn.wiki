@@ -26,6 +26,13 @@ to ask.
 | **Current risks** / **Residual risks** | The probability x impact heatmaps, before and after treatment |
 | **Section** | A heading, to group the rest into labelled sections |
 
+On a new instance the page opens, above the widgets, on the **first steps** :
+what to do first, in order, until the instance holds its first records (see
+[Getting started](User-Guide-Getting-Started#the-first-hour)). While they are shown the
+dashboard reports nothing it has not begun : the summary says there is nothing
+to report yet, and the overall compliance shows no rate before a framework is
+followed.
+
 Two behaviours are deliberate and worth knowing.
 
 **A widget with nothing to show hides itself.** The ongoing audits tile is
@@ -39,7 +46,9 @@ scopes. Your dashboard and your colleague's can differ, and both are correct.
 
 Enter **edit mode** from the dashboard header. The grid comes alive.
 
-**Move** a tile by dragging its handle. **Resize** it from the aspect-ratio
+**Move** a tile by dragging its handle, or with its two arrow buttons, which
+shift it one place earlier or later (the way to reorder from the keyboard).
+**Resize** it from the aspect-ratio
 button : each widget offers a set of sizes, expressed as width by height. A
 tile's content is fitted to the size you give it, so a taller list widget shows
 *more rows* rather than growing a scrollbar. **Remove** a tile with the minus

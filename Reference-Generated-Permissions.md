@@ -6,7 +6,7 @@
 
 Cairn does not use Django's per-model `add`/`change`/`delete` permissions. It declares its own flat codenames shaped `module.feature.action`, and every web view, REST endpoint and MCP tool is gated on one of them.
 
-There are **311 permissions** across **8 modules**. They are created by a data migration from the registry below, so adding an entry there and migrating is the whole of adding a permission.
+There are **337 permissions** across **10 modules**. They are created by a data migration from the registry below, so adding an entry there and migrating is the whole of adding a permission.
 
 ## Actions
 
@@ -33,7 +33,7 @@ There are **311 permissions** across **8 modules**. They are created by a data m
 | `role_assign` | Role assignment | `context.role_assign.update` |
 | `activity` | Activities | `context.activity.create`, `context.activity.read`, `context.activity.update`, `context.activity.delete`, `context.activity.approve` |
 | `indicator` | Indicators | `context.indicator.create`, `context.indicator.read`, `context.indicator.update`, `context.indicator.delete`, `context.indicator.approve` |
-| `stakeholder_feedback` | Stakeholder feedback | `context.stakeholder_feedback.create`, `context.stakeholder_feedback.read`, `context.stakeholder_feedback.update`, `context.stakeholder_feedback.delete` |
+| `stakeholder_feedback` | Stakeholder feedback | `context.stakeholder_feedback.create`, `context.stakeholder_feedback.read`, `context.stakeholder_feedback.update`, `context.stakeholder_feedback.delete`, `context.stakeholder_feedback.approve` |
 | `site` | Sites | `context.site.create`, `context.site.read`, `context.site.update`, `context.site.delete`, `context.site.approve` |
 | `config` | Context configuration | `context.config.read`, `context.config.update` |
 | `export` | Context export | `context.export.read` |
@@ -105,6 +105,20 @@ There are **311 permissions** across **8 modules**. They are created by a data m
 | `notification` | Incident notifications | `incidents.notification.create`, `incidents.notification.read`, `incidents.notification.update`, `incidents.notification.delete`, `incidents.notification.approve` |
 | `review` | Post-incident reviews | `incidents.review.create`, `incidents.review.read`, `incidents.review.update`, `incidents.review.delete`, `incidents.review.validate` |
 
+## Documents (`documents`)
+
+| Feature | Label | Codenames |
+| --- | --- | --- |
+| `policy` | Documents | `documents.policy.create`, `documents.policy.read`, `documents.policy.update`, `documents.policy.delete`, `documents.policy.approve` |
+| `acknowledgement` | Acknowledgement campaigns | `documents.acknowledgement.create`, `documents.acknowledgement.read`, `documents.acknowledgement.update`, `documents.acknowledgement.delete`, `documents.acknowledgement.approve` |
+
+## Controls (`controls`)
+
+| Feature | Label | Codenames |
+| --- | --- | --- |
+| `control` | Controls | `controls.control.create`, `controls.control.read`, `controls.control.update`, `controls.control.delete`, `controls.control.approve` |
+| `test` | Control tests | `controls.test.create`, `controls.test.read`, `controls.test.update`, `controls.test.delete`, `controls.test.approve` |
+
 ## Reports (`reports`)
 
 | Feature | Label | Codenames |
@@ -138,6 +152,7 @@ There are **311 permissions** across **8 modules**. They are created by a data m
 | `notifications` | Notifications | `system.notifications.read`, `system.notifications.update` |
 | `mcp` | MCP server | `system.mcp.access` |
 | `oauth` | OAuth credentials | `system.oauth.create`, `system.oauth.read`, `system.oauth.delete` |
+| `mcp_skill` | Agent skills | `system.mcp_skill.create`, `system.mcp_skill.read`, `system.mcp_skill.update`, `system.mcp_skill.delete`, `system.mcp_skill.approve` |
 
 ## System groups
 
@@ -145,9 +160,9 @@ Six groups ship with the platform and are kept in sync by the same data migratio
 
 | Group | Permissions | Description |
 | --- | --- | --- |
-| Super Administrateur | 311 | Full technical administration of the platform. All permissions. |
-| Administrateur | 310 | Full functional administration. All permissions except Django admin access. |
-| RSSI / DPO | 247 | GRC system steering. Read, create, update, approve. No deletion or system configuration. |
-| Auditeur | 74 | Platform consultation and audit. Read-only access to all modules. |
-| Contributeur | 179 | GRC content contribution. Read, create, update. No deletion or system access. |
-| Lecteur | 66 | Read-only access. Read on all modules except system. |
+| Super Administrateur | 337 | Full technical administration of the platform. All permissions. |
+| Administrateur | 336 | Full functional administration. All permissions except Django admin access. |
+| RSSI / DPO | 268 | GRC system steering. Read, create, update, approve. No deletion or system configuration. |
+| Auditeur | 79 | Platform consultation and audit. Read-only access to all modules. |
+| Contributeur | 191 | GRC content contribution. Read, create, update. No deletion or system access. |
+| Lecteur | 70 | Read-only access. Read on all modules except system. |

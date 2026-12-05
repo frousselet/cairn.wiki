@@ -57,9 +57,11 @@ Three layers, deliberately separated so the schema stays pure and testable:
   source + wildcards, self-target excluded), `find_transition(source, target)`
   (explicit wins over wildcard) and the governance code sets.
 - **Registry** : `register_lifecycle()` / `get_lifecycle()` / `LIFECYCLE_REGISTRY`.
-- **Evaluation** : `user_can_perform(transition, instance, user)` (open ⇒ anyone;
-  superuser bypass; ISO role assignment **scoped to the instance**; or the
-  resolved allowed users), `available_transitions(...)` and `validate_transition(...)`
+- **Evaluation** : `user_can_perform(transition, instance, user)` (superuser
+  bypass; the declared `permission_action`; ISO role assignment **scoped to the
+  instance**, or the resolved allowed users; a transition that declares nothing
+  asks for the permission to change the record, `.update` or `.approve`),
+  `available_transitions(...)` and `validate_transition(...)`
   (raises `UnknownStepError` / `IllegalTransitionError` /
   `TransitionNotAllowedError` / `CommentRequiredError`).
 
@@ -79,6 +81,19 @@ validates the move (legality, role/user restriction, required comment),
 validates the per-transition form when one is declared, writes the new step,
 persists, and appends the `LifecycleEvent`. Returns `(event, transition)`.
 
+## Definitions cache
+
+`get_lifecycle(name)` prefers the `LifecycleDefinition` row over the code
+default and caches the built lifecycle **in the worker process**
+(`_DB_LIFECYCLE_CACHE`). Saving or deleting a definition clears the cache of the
+process that did it; the other workers find out by revalidation : at most every
+`LIFECYCLE_CACHE_TTL` seconds (default 5) a worker compares the table's stamp
+(row count and latest `updated_at`, one aggregate query) with the one its cache
+was built against, and drops the cache when they differ. A lifecycle edited in
+the administration is therefore enforced by every worker within that delay, and
+never until "the next restart". A database error during the check (table not
+migrated yet) leaves the cache untouched.
+
 ## Restriction model
 
 Restriction is **by ISO 27001 role and/or named user**, not by Django
@@ -86,8 +101,10 @@ permission (a deliberate departure from the legacy engine). `allowed_roles`
 lists `RoleType` categories; a user passes if assigned to a `context.Role` of
 one of those types **that shares a scope with the instance** (a role's authority
 is bounded by its scopes). `allowed_users` is a callable resolved against the
-instance for dynamic people (e.g. `lambda obj: [obj.owner]`). An unrestricted
-transition is open to anyone with access; superusers always pass.
+instance for dynamic people (e.g. `lambda obj: [obj.owner]`). A transition that
+declares no permission, no role and no user is **not** open to anyone with
+access : it is a change of the record and asks for the entity's `.update`
+permission (or `.approve`, which implies it). Superusers always pass.
 
 > Binding a transition to a *specific* named role (e.g. exactly "CISO" rather
 > than any Governance role) is the planned next extension point - a small DB

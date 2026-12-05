@@ -111,8 +111,8 @@ Requires `compliance.action_plan.create`.
 | --- | --- | --- | --- |
 | `name` | `string` | yes | name |
 | `description` | `string` | - | Description (HTML rich text) |
-| `gap_description` | `string` | yes | Gap description (HTML rich text) |
-| `remediation_plan` | `string` | yes | Remediation plan (HTML rich text) |
+| `gap_description` | `string` | - | Gap description (HTML rich text) |
+| `remediation_plan` | `string` | - | Remediation plan (HTML rich text) |
 | `priority` | `string` | yes | Priority level. |
 | `start_date` | `string` | - | Start date (ISO 8601). |
 | `target_date` | `string` | yes | Target completion date (ISO 8601, e.g. 2025-12-31) |
@@ -600,7 +600,8 @@ Requires `compliance.finding.read`.
 | `offset` | `integer` | - | Offset for pagination |
 | `assessment_id` | `string` | - | Filter by assessment_id |
 | `finding_type` | `string` | - | Filter by finding_type |
-| `source` | `string` | - | Filter by source |
+| `source` | `string` | - | Filter by what surfaced the nonconformity; 'control_test' lists the findings raised from control test runs (raise_finding_from_run). |
+| `control_test_run_id` | `string` | - | Filter by the control test run the finding was raised from |
 | `effectiveness_verdict` | `string` | - | Filter by effectiveness_verdict |
 
 ## `list_frameworks`

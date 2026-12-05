@@ -30,6 +30,25 @@ A certificate is a company certification record inside the **Documents** area of
 | `created_by` | relation | FK -> User | |
 | `created_at` / `updated_at` | datetime | auto | |
 
+## Creation, completion, completeness
+
+A certificate follows the [usability standard](SDK-Usability-Standard).
+
+**Creation** asks for the title (required there), the framework it attests,
+the issue and expiry dates, the document and the scopes (not asked with a
+single scope). The user lands on the page of the new certificate.
+
+**The page** shows one card per section of its form, each with its own
+*Edit* : identity (title, framework, renewed certificate, notes, scopes, tags),
+issuance (certification body, number, dates), certified scope (statement,
+covered sites) and document.
+
+| Requirement | Met when | Blocking |
+| --- | --- | --- |
+| Set the expiry date | `expiry_date` is set | no |
+| Fill in the certification body | `issuer` is set | no |
+| Attach the certificate | A PDF is attached | no |
+
 ## Enumerations
 
 ### `status`
@@ -101,7 +120,7 @@ The serializer exposes `framework_label` and `document_url` (the protected downl
 
 - `list_certificates` / `get_certificate` / `create_certificate` / `update_certificate` / `delete_certificate` / `batch_create_certificates`
 - `transition_certificate` / `certificate_allowed_transitions`
-- The framework, scopes and covered sites are set via `framework_id`, `scope_ids`, `site_ids`. The PDF cannot be uploaded through MCP (binary payloads are out of scope for the JSON transport).
+- The framework, scopes and covered sites are set via `framework_id`, `scope_ids`, `site_ids`. The PDF is attached with `attach_certificate_file`, through the MCP file extension (`io.modelcontextprotocol/files`) : a PDF of at most 25 MB, checked on its bytes as the web form does.
 
 ## Permissions
 

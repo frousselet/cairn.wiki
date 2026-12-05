@@ -2,23 +2,32 @@
 
 ## The sidebar
 
-The module navigation, grouped by domain. What you see depends on your
-permissions : an entry you cannot read is absent rather than disabled.
+Three links you use every day (the dashboard, the calendar, your tasks), then
+one section per area of work. A section opens on its pages : there is nothing
+nested inside it. What you see depends on your permissions : a page you cannot
+open is absent rather than disabled, and a section with nothing for you is not
+shown at all.
 
-| Section | Contains |
+| Section | Pages |
 | --- | --- |
-| **Governance** | Organization (scopes, issues, stakeholders, objectives, SWOT), roles, activities, indicators (organizational and technical), strategy (reports, management reviews) |
-| **Assets** | Goods (essential assets, support assets, asset groups), sites, suppliers and supplier types, documents (contracts, certificates), dependencies and the dependency graph |
-| **Risk management** | Assessments and criteria, the register (risks, treatment plans, acceptances, ISO 27005 analyses), catalogs (threats, vulnerabilities) |
-| **Compliance** | Frameworks, requirements, audits and compliance, nonconformities, mappings, action plans |
-| **Incidents** | Incidents, security events, notification obligations, response plans, and the configuration (reporting authorities, obligation templates) |
-| **Administration** | General (company, tags, lifecycles, calendar subscriptions, Trust Center), access (users, groups, permissions), Ask Cairn feedback, logs |
+| **Governance** | Scopes, issues, stakeholders, objectives, SWOT analyses, roles, activities, indicators, management reviews, reports |
+| **Assets and suppliers** | Essential assets, support assets, sites, suppliers, contracts, certificates, dependencies |
+| **Risk management** | Assessments, risks, treatment plans, acceptances |
+| **Compliance** | Frameworks, requirements, audits, nonconformities, action plans, controls and their tests, documents and acknowledgement campaigns |
+| **Incidents** | Incidents, security events, notification obligations, response plans |
+| **Reference data** | What the registers draw on, set up once and rarely opened : asset groups, supplier types, risk criteria, threats, vulnerabilities, requirement mappings, reporting authorities, obligation templates |
+| **Administration** | Company, users, groups, permissions, tags, lifecycles, calendar subscriptions, Trust Center, Ask Cairn, the access and action logs |
 
-Entries that hold a sub-list are **folded by default**, and only one of them is
-open at a time : the one holding the page you are on. Opening another folds the
-previous one, so the menu never grows back to the whole product tree. There is
-nothing to set up and nothing to remember - the open group always follows where
-you are.
+Sections are **folded by default**, and only one is open at a time : the one
+holding the page you are on, which stays marked while you are on one of its
+records. Opening another folds the previous one, so the menu never grows back
+to the whole product tree. There is nothing to set up and nothing to remember :
+the open section always follows where you are.
+
+Two entries cover several lists of the same subject. **Indicators** opens on
+the organizational ones and **Dependencies** on those between assets; a row of
+links under the page title switches to the other views (technical indicators;
+supplier, site and graph views of the dependencies).
 
 Every page carries a breadcrumb built from this same tree, so a detail page
 always tells you where it sits : `Governance > Organization > Stakeholders >
@@ -33,6 +42,28 @@ search never reveals a record a list would have hidden.
 
 Searching by **reference** is the fastest way to reach a known record. Every
 record carries one, and they are stable : `RISK-42`, `INCD-7`, `ASST-15`.
+
+The search also answers **a word**. Type the name you know a thing by
+(*audit*, *vendor*, an acronym such as *RTO*) and a *Glossary* group gives the
+name the application uses for it, with its definition one click away.
+
+## The words : the help of a page and the glossary
+
+Every register and every record page opens on a short **help**, titled with
+the name of the page : one sentence that says what the thing is, an example,
+and what to do first. Close it once
+you know; a *Help on this page* button stays in its place and brings it back,
+on the tenth day as on the first.
+
+![A register and its help](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/scopes-help.png)
+
+The **Glossary** (your account menu, or the link at the foot of every help)
+lists the words the application uses and what they mean, then the acronyms
+spelled out. One thing has one name everywhere : each entry also gives the
+other names people know it by, so that a word from a standard, from another
+tool or from everyday speech leads to the right page.
+
+![The glossary](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/glossary.png)
 
 ## The command palette
 
@@ -67,7 +98,9 @@ in a fourth column.
 ![The calendar](https://raw.githubusercontent.com/wiki/frousselet/cairn/screenshots/calendar.png)
 
 Dated obligations, in one place : review dates, audit windows, target dates,
-acceptance expiries, notification deadlines.
+acceptance expiries, notification deadlines. Each kind of record has its
+colour, shown as a tint and a rule on the left of the event; the chips above
+the grid show or hide a kind.
 
 It can be **subscribed to** rather than merely read. Administration -> Calendar
 subscriptions issues a personal iCal feed you can add to Outlook, Google
@@ -111,10 +144,28 @@ account.
 Note that the **data** is not translated. A requirement written in French stays
 in French for an English user; only the interface changes.
 
+## Keyboard and readability
+
+The first press of `Tab` on any page offers **Skip to main content**, which
+jumps over the sidebar, and the element that has the focus is always outlined.
+Links, buttons, menus and forms work from the keyboard; on the dashboard, the
+arrow buttons of a tile do what dragging does. Texts meet the WCAG 2.2 AA
+contrast level in both themes, status badges included, whatever accent colour
+your organisation has chosen.
+
 ## About this instance
 
 **About**, at the foot of the sidebar, opens a small dialog stating the version
 you are running, the licence (AGPL-3.0-or-later) and where the source code is.
+
+Under **Accessibility**, the same dialog says what Cairn claims and what it
+does not : it is built to meet WCAG 2.2 at level AA, three automated checks
+hold that on every change, and its conformance has not been assessed by a
+person against every criterion, so full conformance is not claimed. If you
+meet a barrier, the link below the statement is where to report it. If your
+organisation must publish an accessibility declaration for the service it runs
+(the RGAA in France asks for one), that declaration is yours to make after your
+own audit : this statement is not it.
 
 Expand **Open source libraries** to see the third-party components Cairn is
 built on, grouped into backend, frontend and development tooling. Each one

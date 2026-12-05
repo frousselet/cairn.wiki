@@ -13,6 +13,7 @@
 - [Scope](Specs-M1-Context-Scope)
 - [Issue](Specs-M1-Context-Issue)
 - [Stakeholder](Specs-M1-Context-Stakeholder) (and `StakeholderExpectation`)
+- [Stakeholder feedback](Specs-M1-Context-Stakeholder-Feedback)
 - [Objective](Specs-M1-Context-Objective)
 - [SwotAnalysis](Specs-M1-Context-SWOT) (and `SwotItem`)
 - [Role](Specs-M1-Context-Role) (and `Responsibility`)
@@ -45,7 +46,7 @@ The module covers seven sub-domains:
 | Asset management | Activities/processes are linked to essential assets |
 | Risk management | Issues and the scope feed the risk assessment context |
 | Compliance | Stakeholders express requirements linked to standards |
-| Measures | Objectives are broken down into security measures |
+| Controls | Objectives are broken down into security [controls](Specs-M8-Controls) (`Control.objectives`) |
 | Suppliers | Supplier-type stakeholders feed the suppliers module |
 | Audits | The scope drives the audit program |
 | Incidents | Roles and responsibilities define the actors in incident management |
@@ -71,13 +72,15 @@ The module covers seven sub-domains:
 
 | ID | Rule |
 |---|---|
-| RS-01 | An **Issue** of type `internal` can only have internal categories, and conversely for `external`. |
+| RS-01 | An **Issue** of type `internal` can only have internal categories, and conversely for `external`. The forms of the interface ask the category alone and read the type from it. |
 | RS-02 | An **Objective** with `status = achieved` must have `progress_percentage = 100`. |
 | RS-03 | A child **Objective** (`parent_objective_id` set) must belong to the same **Scope** as its parent. |
 | RS-04 | A child **Activity** must belong to the same **Scope** as its parent. |
 | RS-05 | A **SwotItem** in the `strength` or `weakness` quadrant must be consistent with `internal` **Issues**; `opportunity` and `threat` with `external` Issues. This rule is a recommendation (warning) and not a hard block. |
 | RS-06 | A **Role** marked `is_mandatory = true` must have at least one assigned user. Otherwise the system raises a compliance warning. |
 | RS-07 | The **RACI** matrix (via Responsibility) must comply with the rule: a single `accountable` person per activity. The system raises a warning if this rule is violated. |
+| RS-08 | A **Scope** cannot move to `validation` nor to `in_force` until it says where it stops (`boundaries`) and names at least one manager. The transition is refused with what remains to be done, on the web interface, the REST API and the MCP server alike (see [scope.md](Specs-M1-Context-Scope)). |
+| RS-09 | A **Scope** that comes into force with no `effective_date` is dated that day. A date typed beforehand is kept, and a refused transition leaves the scope undated. |
 
 ---
 
@@ -257,32 +260,37 @@ The module is accessible through a main navigation item "Context & Organization"
 
 ### "Scope" view
 
-- **List:** Table with columns (Name, Version, Status, Review date) with filters and sorting.
-- **Detail / Edit:** Form with tabs: General information, Scopes (geographic, organizational, technical), Exclusions, Applicable standards, History.
+- **List:** Table with columns (Name, Version, Status, Review date) with filters and sorting. Empty, it says what a scope is and offers to create the first one.
+- **Creation:** One screen : icon, name, description, and the parent scope once a scope exists. The user lands on the new scope.
+- **Detail / Edit:** The page opens on what the scope still needs (RS-08), then one card per section of its form (identity, coverage, boundaries and exclusions, sites, managers, dates). Each card opens the dialog of its section; the header opens the whole form.
 - **Actions:** Create, Edit, Archive, Export.
 
 ### "Issues" view
 
 - **List:** Table filterable by type (internal/external), category, impact level, status and trend. Alternative view as a "radar" or "heatmap" chart.
-- **Detail / Edit:** Form with the fields defined in the data model, and a section linking to stakeholders.
+- **Creation:** One screen : title, category (offered under *Internal* and *External*, which sets the type), impact level, description, and the scopes when there is a choice. The user lands on the new issue.
+- **Detail / Edit:** The page opens on what the issue still needs, then one card per section of its form (identity, impact and follow-up). Each card opens the dialog of its section; the header opens the whole form.
 - **Visualization:** Internal/external matrix view color-coded by impact.
 
 ### "Stakeholders" view
 
 - **List:** Table filterable by type, category, influence, interest.
 - **Influence/Interest matrix:** Graphical visualization positioning each stakeholder on a quadrant (Keep informed, Keep satisfied, Monitor, Collaborate).
-- **Detail / Edit:** Form with tabs: Information, Expectations & Requirements, Relationships (issues, standards).
+- **Creation:** One screen : name, type, category, influence, interest, and the scopes when there is a choice. The user lands on the new stakeholder.
+- **Detail / Edit:** The page opens on what the stakeholder still needs, then one card per section of its form (identity, contact, influence and interest) and the card of its expectations, whose rows are added, edited and removed there. Each card opens the dialog of its section; the header opens the whole form.
 
 ### "Objectives" view
 
 - **List:** Table with a visual progress bar, filterable by category, type, status, owner.
 - **Tree:** Hierarchical tree view of parent/child objectives.
 - **Dashboard:** Charts of overall progress, breakdown by category, overdue objectives.
-- **Detail / Edit:** Form with a KPI section (target value, current value, measurement method).
+- **Creation:** One screen : title, category, type, owner, target date, and the scopes when there is a choice. Opened from an issue, the objective answers it. The user lands on the new objective.
+- **Detail / Edit:** The page opens on what the objective still needs, then one card per section of its form (identity, measurement, progress and dates, relations). Each card opens the dialog of its section; the header opens the whole form.
 
 ### "SWOT" view
 
 - **List:** Table of SWOT analyses with date, status.
+- **Creation:** One screen : name, analysis date, description, and the scopes when there is a choice. The user lands on the new analysis, whose four boxes are filled on the page.
 - **Matrix view:** Classic display in 4 quadrants (Strengths, Weaknesses, Opportunities, Threats) with drag & drop to reorder.
 - **Detail:** Each item displays its impact and its links to issues and objectives.
 - **Export:** Image (PNG/SVG), PDF.
@@ -292,14 +300,16 @@ The module is accessible through a main navigation item "Context & Organization"
 - **List:** Table of roles with number of assigned users, type, status.
 - **RACI matrix:** Cross view Activities × Roles with color-coded RACI cells. Editing directly within the matrix is possible.
 - **Alerts:** Visual indicators for unfilled mandatory roles and violations of the RACI rule (several Accountable).
-- **Detail / Edit:** Form with a responsibilities section and user assignment.
+- **Creation:** One screen : title, type, assigned users, description, and the scopes when there is a choice. The user lands on the new role.
+- **Detail / Edit:** The page opens on what the role still needs, then one card per section of its form (identity, assigned users) and the card of its responsibilities, whose rows are added, edited and removed there.
 
 ### "Activities" view
 
 - **List:** Table filterable by type, criticality, owner, status.
 - **Tree:** Hierarchical view of processes and sub-processes.
 - **Mapping:** Graphical view of the interdependencies between activities (optional, v2).
-- **Detail / Edit:** Form with links to stakeholders, objectives and essential assets.
+- **Creation:** One screen : name, type, criticality, owner, description, and the scopes when there is a choice. The user lands on the new activity.
+- **Detail / Edit:** The page opens on what the activity still needs, then one card per section of its form (identity, relations); the relations card also lists its sub-activities and the essential assets it relies on.
 
 ### Module dashboard
 
@@ -326,12 +336,15 @@ The module relies on a role-based access control (RBAC) model defined at the glo
 | `context.scope.read` | View scopes |
 | `context.scope.write` | Create/edit scopes |
 | `context.scope.delete` | Delete a scope |
+| `context.scope.approve` | Put a scope in force (`validation → in_force`) |
 | `context.issue.read` | View issues |
 | `context.issue.write` | Create/edit issues |
 | `context.issue.delete` | Delete issues |
 | `context.stakeholder.read` | View stakeholders |
 | `context.stakeholder.write` | Create/edit stakeholders |
 | `context.stakeholder.delete` | Delete stakeholders |
+| `context.stakeholder_feedback.read` / `.create` / `.update` / `.delete` | View / create / edit / delete stakeholder feedback |
+| `context.stakeholder_feedback.approve` | Validate a stakeholder feedback |
 | `context.objective.read` | View objectives |
 | `context.objective.write` | Create/edit objectives |
 | `context.objective.delete` | Delete objectives |

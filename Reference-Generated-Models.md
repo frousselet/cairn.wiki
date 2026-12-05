@@ -8,7 +8,7 @@ Every persisted model in the project, with the platform-wide behaviours it inher
 
 The field-by-field contract of each entity lives in its [specification](Specs); this page is the inventory.
 
-**114 models** are registered.
+**126 models** are registered.
 
 ## Inventory
 
@@ -48,7 +48,7 @@ The field-by-field contract of each entity lives in its [specification](Specs); 
 | compliance | `AssessmentResult` | `compliance_assessmentresult` | - | - | - | yes | 12 |
 | compliance | `ComplianceActionPlan` | `compliance_complianceactionplan` | `CAPL` | `action_plan` | yes | yes | 19 |
 | compliance | `ComplianceAssessment` | `compliance_complianceassessment` | `CAST` | `compliance_assessment` | yes | yes | 24 |
-| compliance | `Finding` | `compliance_finding` | - | `default` | - | yes | 18 |
+| compliance | `Finding` | `compliance_finding` | - | `default` | - | yes | 19 |
 | compliance | `Framework` | `compliance_framework` | `FWRK` | `default` | yes | yes | 32 |
 | compliance | `RequirementMapping` | `compliance_requirementmapping` | - | - | - | yes | 10 |
 | compliance | `Requirement` | `compliance_requirement` | `REQT` | `default` | - | yes | 27 |
@@ -69,8 +69,16 @@ The field-by-field contract of each entity lives in its [specification](Specs); 
 | context | `SwotItem` | `context_swotitem` | - | - | - | yes | 8 |
 | context | `SwotStrategy` | `context_swotstrategy` | - | - | - | yes | 7 |
 | context | `Tag` | `context_tag` | - | - | - | - | 4 |
+| controls | `ControlTestEvidence` | `controls_controltestevidence` | - | - | - | yes | 9 |
+| controls | `ControlTestRun` | `controls_controltestrun` | `CTRN` | `control_test_run` | - | yes | 17 |
+| controls | `ControlTest` | `controls_controltest` | `CTST` | `control_test` | - | yes | 19 |
+| controls | `Control` | `controls_control` | `CTRL` | `control` | yes | yes | 16 |
 | core | `LifecycleDefinition` | `core_lifecycledefinition` | - | - | - | - | 8 |
 | core | `LifecycleEvent` | `core_lifecycleevent` | - | - | - | - | 10 |
+| documents | `AcknowledgementCampaign` | `documents_acknowledgementcampaign` | `ACKC` | `acknowledgement_campaign` | yes | yes | 14 |
+| documents | `PolicyAcknowledgement` | `documents_policyacknowledgement` | - | - | - | yes | 12 |
+| documents | `PolicyVersion` | `documents_policyversion` | `PLVR` | `policy_version` | - | yes | 19 |
+| documents | `Policy` | `documents_policy` | `PLCY` | `policy` | yes | yes | 19 |
 | helpers | `HelpContent` | `helpers_helpcontent` | - | - | - | - | 6 |
 | incidents | `EvidenceCustodyEvent` | `incidents_evidencecustodyevent` | - | - | - | yes | 16 |
 | incidents | `IncidentEvidence` | `incidents_incidentevidence` | `EVID` | `incident_evidence` | - | yes | 30 |
@@ -85,8 +93,12 @@ The field-by-field contract of each entity lives in its [specification](Specs); 
 | incidents | `ReportingAuthority` | `incidents_reportingauthority` | `RGAU` | `default` | - | yes | 18 |
 | incidents | `ReportingObligationTemplate` | `incidents_reportingobligationtemplate` | `ROBT` | `default` | - | yes | 26 |
 | incidents | `SecurityEvent` | `incidents_securityevent` | `EVNT` | `security_event` | yes | yes | 27 |
-| mcp | `OAuthAccessToken` | `mcp_oauthaccesstoken` | - | - | - | - | 5 |
+| mcp | `McpSkill` | `mcp_mcpskill` | `SKIL` | `default` | - | yes | 10 |
+| mcp | `McpTask` | `mcp_mcptask` | - | - | - | - | 17 |
+| mcp | `McpUpload` | `mcp_mcpupload` | - | - | - | - | 12 |
+| mcp | `OAuthAccessToken` | `mcp_oauthaccesstoken` | - | - | - | - | 6 |
 | mcp | `OAuthApplication` | `mcp_oauthapplication` | - | - | - | - | 11 |
+| mcp | `OAuthAssertionUse` | `mcp_oauthassertionuse` | - | - | - | - | 5 |
 | mcp | `OAuthAuthorizationCode` | `mcp_oauthauthorizationcode` | - | - | - | - | 11 |
 | reports | `IsmsChange` | `reports_ismschange` | - | - | - | yes | 14 |
 | reports | `ManagementReviewComment` | `reports_managementreviewcomment` | - | - | - | - | 5 |
@@ -94,7 +106,7 @@ The field-by-field contract of each entity lives in its [specification](Specs); 
 | reports | `ManagementReviewParticipant` | `reports_managementreviewparticipant` | - | - | - | - | 9 |
 | reports | `ManagementReviewTransition` | `reports_managementreviewtransition` | - | - | - | - | 7 |
 | reports | `ManagementReview` | `reports_managementreview` | `MRVW` | `management_review` | yes | yes | 23 |
-| reports | `Report` | `reports_report` | - | - | - | yes | 10 |
+| reports | `Report` | `reports_report` | - | - | yes | yes | 10 |
 | risks | `AttackPathStep` | `risks_attackpathstep` | `EAPS` | `default` | - | yes | 13 |
 | risks | `AttackTechnique` | `risks_attacktechnique` | `EATT` | `default` | - | yes | 15 |
 | risks | `BaselineGap` | `risks_baselinegap` | `EBGP` | `ebios_baseline_gap` | - | yes | 14 |
@@ -124,7 +136,7 @@ The field-by-field contract of each entity lives in its [specification](Specs); 
 | risks | `Vulnerability` | `risks_vulnerability` | `VULN` | `vulnerability` | yes | yes | 15 |
 | trust_center | `DocumentRequest` | `trust_center_documentrequest` | `DREQ` | `trust_center_document_request` | - | yes | 22 |
 | trust_center | `TrustCenterCertification` | `trust_center_trustcentercertification` | `TCCE` | `trust_center_publication` | - | yes | 12 |
-| trust_center | `TrustCenterDocument` | `trust_center_trustcenterdocument` | `TCDO` | `trust_center_publication` | - | yes | 16 |
+| trust_center | `TrustCenterDocument` | `trust_center_trustcenterdocument` | `TCDO` | `trust_center_publication` | - | yes | 17 |
 | trust_center | `TrustCenterMeasure` | `trust_center_trustcentermeasure` | `TCME` | `trust_center_publication` | - | yes | 12 |
 | trust_center | `TrustCenterSettings` | `trust_center_trustcentersettings` | - | - | - | - | 10 |
 | trust_center | `TrustCenterSubprocessor` | `trust_center_trustcentersubprocessor` | `TCSP` | `trust_center_publication` | - | yes | 13 |

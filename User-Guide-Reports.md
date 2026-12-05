@@ -29,6 +29,18 @@ Generated reports are listed under Governance -> Strategy -> Reports, so a
 deliverable you produced last quarter is retrievable rather than regenerated
 from data that has since moved.
 
+Each report is generated from the button that names it, on the right of the
+register. A message then says whether the report is ready to download or
+could not be generated. The audit report is made from a completed or closed
+assessment : with none, its form says to complete an assessment first.
+
+**A report is filed under the scopes it was made from.** It is listed to, and
+downloaded by, the people who are given **every** one of those scopes : a
+report drawn from two perimeters is not opened by sharing one of them. A
+report generated over the whole instance, by someone no scope restricts, is
+read by those no scope restricts. Someone limited to scopes always finds the
+reports they generated themselves, which hold what they could read.
+
 ## Management review
 
 The ISO 27001 clause 9.3 management review, structured as the clause requires
@@ -42,14 +54,33 @@ parties.
 **Decisions**, each categorised, tied to the input clause that prompted it, with
 a priority, an owner and a status. A decision that is recorded but never tracked
 is a decision that did not happen, and this is what stops that.
+**Add decision**, on the review, asks what was decided, its category and its
+priority (nothing is chosen for you), who carries it out (yourself, unless you
+name someone else) and by when; the decision then opens on its page, which
+lists the owner and the due date the closure of the review waits for, the
+rationale and, once implemented, the date and the evidence. Each card has its
+own **Edit**.
 
 **ISMS changes**, the change log the standard expects : what changed in the
 management system, when, and why.
+**Add change**, on the review, asks what changes, its type (nothing is chosen
+for you), who carries it out (yourself, unless you name someone else) and by
+when; the change is a row of the review, edited whole from its pencil, where
+its impact and what it affects are recorded.
 
 **Comments** on the record itself.
 
 The review runs its own lifecycle, and can be cancelled from most steps with a
 recorded reason.
+
+**New review** asks the scopes whose data the review aggregates, its title,
+its frequency (nothing is chosen for you), the period it covers and the date
+it is held on; whoever plans it facilitates it. Its page then lists what the
+closure waits for (an owner and a due date on every decision) and what is
+advised : the approver, the agenda, the participants, the next review date
+and, once the review is held, its executive summary. Each card has its own
+**Edit**; the participants are listed on their own form, from the
+*Participants* card.
 
 Minutes are generated as a document, so the record in Cairn and the document
 circulated afterwards come from the same source and cannot drift.

@@ -14,6 +14,8 @@ change has to prove before it ships.
 | [Report](SDK-Report) | Generate a PDF, DOCX, PPTX or XLSX deliverable |
 | [Assistant provider](SDK-Assistant-Provider) | Plug a different LLM backend into Ask Cairn |
 | [Interface conventions](SDK-UI-Conventions) | The patterns a new screen is expected to follow |
+| [UI components](SDK-UI-Components) | The component framework screens are assembled from, and the anatomy of each kind of page |
+| [Usability standard](SDK-Usability-Standard) | What a screen owes to someone who has never used the product, rule by rule, and how to apply it to an entity |
 
 ## The idea to hold on to
 

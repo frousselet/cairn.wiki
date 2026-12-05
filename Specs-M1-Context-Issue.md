@@ -28,3 +28,41 @@ Represents an internal or external issue that may influence the organization's a
 - *External issues:* `political`, `economic`, `social`, `technological`, `legal`, `environmental`, `competitive`, `regulatory`
 
 > Note: Categories must be configurable by the administrator (add/edit/delete).
+
+## Creation, completion, completeness
+
+An issue follows the [usability standard](SDK-Usability-Standard) : it is created short, then completed on its
+page.
+
+**Creation** asks for the title, the category, the impact level, the
+description and the scopes (not asked with a single scope). The impact level
+is a decision : the form opens on no answer and requires one (rule F8). An
+issue is a fact of the context : nobody answers for it, the form has no owner.
+The user lands on the page of the new issue.
+
+**The type is not asked**, at creation or afterwards. A category is internal
+or external, never both (RS-01) : the form offers the categories under
+*Internal* and *External* and reads the type from the one picked, so the pair
+the model refuses cannot be composed. The REST API and the MCP server still
+take both fields, and the model still checks them against each other.
+
+**The page** lists what would make the record useful, then shows one card per
+section of its form, each with its own *Edit* : identity (title, category,
+source, description, scopes, tags), impact and follow-up (impact level, trend,
+next review, status) and relations (the stakeholders it concerns).
+
+**Relations.** `related_stakeholders` was set over the REST API, the MCP server
+and the administration only. Its card picks the stakeholders among those their
+lifecycle makes linkable (plus those already linked), and lists the objectives
+that answer the issue, which are linked from the objective. Once the issue is
+linkable, the card offers *New objective*, which opens the creation of an
+objective answering it (see [objective](Specs-M1-Context-Objective)); before that it says
+that an objective can answer the issue once it is validated.
+
+| Requirement | Met when | Blocking |
+| --- | --- | --- |
+| Fill in the description | `description` holds a text | no |
+| Set the next review date | `review_date` is set | no |
+
+Nothing holds its lifecycle back. The REST API returns the list in
+`completeness` on a single record, and the MCP `get_issue` tool as well.

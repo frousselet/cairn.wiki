@@ -27,7 +27,7 @@ Steering indicator (KPI) of the ISMS, manual, fed by API or predefined by Cairn.
 | `first_review_date` | date | required | First review date (must be today or later at creation) |
 | `status` | enum | required, default `active` | `active`, `inactive`, `draft` |
 | `is_internal` | boolean | default `false` | `true` = predefined Cairn indicator, fed internally |
-| `internal_source` | enum | required if `is_internal=true` | `global_compliance_rate`, `framework_compliance_rate`, `objective_progress`, `risk_treatment_rate`, `approved_scopes_rate`, `mandatory_roles_coverage` |
+| `internal_source` | enum | required if `is_internal=true` | `global_compliance_rate`, `framework_compliance_rate`, `objective_progress`, `risk_treatment_rate`, `approved_scopes_rate`, `mandatory_roles_coverage`, `policies_overdue_review`, `acknowledgement_rate`, `control_effectiveness_rate`, `control_tests_overdue` |
 | `internal_source_parameter` | string | optional | Parameter of the predefined source (for example the framework UUID for `framework_compliance_rate`) |
 | `owner` | relation | FK → User, optional | Business owner responsible for the measurement and the review |
 | `linked_objectives` | relation | M2M → Objective | Objectives whose progress the indicator measures (ISO 27001 §6.2 / §9.1) |
@@ -61,6 +61,10 @@ Steering indicator (KPI) of the ISMS, manual, fed by API or predefined by Cairn.
 | `risk_treatment_rate` | number | `%` | Share of risks whose treatment plan is `completed` |
 | `approved_scopes_rate` | number | `%` | Share of `Scope` records in a reportable lifecycle state (counting in reports) |
 | `mandatory_roles_coverage` | number | `%` | Share of roles with `is_mandatory=true` that have at least one assigned user |
+| `policies_overdue_review` | number | | Number of active documents (`documents.Policy` in a reportable step) whose `next_review_date` has passed (RG-DOC-12) |
+| `acknowledgement_rate` | number | `%` | Acknowledged rows / (all rows - excused rows) over the acknowledgement campaigns in a reportable step (running and closed), RG-DOC-19 |
+| `control_effectiveness_rate` | number | `%` | Effective controls / tested controls (effectiveness other than `not_tested`), over the controls in a reportable step (planned and implemented), RG-CTL-14 |
+| `control_tests_overdue` | number | | Number of active control tests (`controls.ControlTest` in a reportable step) whose `next_due_date` has passed (RG-CTL-07) |
 
 Internal indicators are recalculated periodically by a background service; see [§ Automated monitoring](Specs-M1-Context#pilotage-et-calculs-automatiques) of the module.
 
@@ -104,6 +108,59 @@ Property computed on read, true when:
 - `critical_threshold_operator=above` and `current_value > critical_threshold_value`.
 
 A critical indicator is displayed with a red border on the dashboard and appears in the weekly notifications.
+
+## Creation, completion, completeness
+
+An indicator follows the [usability standard](SDK-Usability-Standard) : it is created short, then completed
+on its page.
+
+**Creation** asks for the title, the format, who reads it (whoever creates
+it, unless they say otherwise), the review frequency, the first review date
+and the scopes (not asked with a single scope). The format is a decision : the
+form opens on no answer and requires one (rule F8). The type of the indicator
+is the one of the register it is created from. The user lands on the page of
+the new indicator.
+
+**A figure Cairn computes** is created from its own dialog, which asks for the
+title, the source, its parameter, the review frequency, the first review date
+and the scopes. The source is required by the form : it was optional there and
+refused by the record once saved, which answered a server error. Its format
+and its unit follow from its source, and a first reading is taken on creation.
+*Predefined Cairn* is not offered as the collection method of another
+indicator.
+
+**The page** lists what would make the record useful, then shows one card per
+section of its form, each with its own *Edit* : identity (title, description,
+collection method, owner, scopes, tags, status), format and unit or, for a
+figure Cairn computes, its data source (source,
+parameter), expected level and thresholds, review (frequency, first review
+date) and relations (the objectives it tells the progress of). Its readings
+are recorded on the page, as before. The *Delete* button of its header is
+shown to whoever holds the delete permission, where every reader saw it.
+
+| Requirement | Met when | Blocking |
+| --- | --- | --- |
+| Set the expected level | `expected_level` is set | no |
+| Assign an owner | `owner` is set | no |
+| Link objectives | `linked_objectives` holds an objective | no |
+| Record a measurement | It has a measurement | no |
+
+Nothing holds its lifecycle back. The REST API returns the list in
+`completeness` on a single record, and the MCP `get_indicator` tool as well.
+
+**Thresholds fit the format.** The card of a number offers *Falls below* and
+*Exceeds*, a figure to compare with, and a minimum and a maximum; the card of
+a yes or no indicator offers *Is false* and *Is true* and no figure. The form
+offered the four alarms and every figure to both, and the record refused the
+pairs that mean nothing.
+
+**Owner and objectives.** `owner` and `linked_objectives` were set over the
+REST API, the MCP server and the administration only. The owner is picked
+among the active accounts (plus the one already named); an objective among
+those their lifecycle makes linkable, plus those already linked, within the
+user's scopes. `linked_requirements` is listed on the page when it holds
+something and is still set over the REST API and the MCP server : a framework
+may hold thousands of requirements, which a select cannot offer.
 
 ## Endpoints
 

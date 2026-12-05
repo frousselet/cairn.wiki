@@ -6,6 +6,69 @@ the arrangement is persisted per user. The editing experience mirrors the Apple
 widget editor: an **Edit** button, a wiggle animation, a dotted placement grid,
 drag-to-reorder, per-widget resizing, and an **Add a widget** gallery.
 
+## First steps of a new instance
+
+Until the instance holds its first records, the dashboard opens, above the
+widgets, on the **first steps** (`core/getting_started.py`,
+`templates/dashboard/first_steps.html`) : what to do first, in the order the
+work is done.
+
+| Step | Done when the instance holds | Page |
+|---|---|---|
+| Define a scope | a scope | Scopes |
+| List the essential assets | an essential asset | Essential assets |
+| List the support assets | a support asset | Support assets |
+| Choose a framework | a framework | Frameworks |
+| Start a risk assessment | a risk assessment | Risk assessments |
+| Add users | more than one active account | Users |
+
+- A step is done when the instance holds the thing, whoever created it : the
+  list describes the instance, not the reader.
+- A reader sees the steps whose page they may open (its read permission); the
+  step to take next carries one sentence and a button, which reads *Start* for
+  who may create and *Open* otherwise.
+- A reader may hide the list (`POST /dashboard/first-steps/`, kept in
+  `User.dismissed_helpers` under `getting_started`); while steps remain, the
+  dashboard header offers to bring it back (`show=1`).
+- Once every step is done the list is gone for good; the answer is kept for the
+  life of the process.
+- The list stands for the help of the dashboard while it is shown : one
+  guidance at a time. The help of the page (see [Words](Specs-Governance-Words)) comes once
+  the list is done or hidden.
+- While the list is shown the instance reports nothing it has not begun : the
+  summary widget reads "Nothing to report yet" instead of "you're all clear",
+  and the overall compliance shows no rate (and no red) before a framework is
+  followed.
+
+## Scope tenancy
+
+Every figure, list and matrix of the dashboard holds the records of the
+reader's scopes alone, on the page (`GeneralDashboardView`), in its live
+refresh (`DashboardConsumer`) and in the indicator partials, through the one
+resolver of `core/scoping.py` : a record filed under the scopes of its parent
+(a risk under its assessment, a requirement under its framework, a dependency
+under its asset) is restricted like the others. A superuser, and a member of a
+group that allows every scope, read the whole instance.
+
+- **Single points of failure** are detected on the whole dependency graph (a
+  dependency is the only way to an asset or not whatever the reader reaches),
+  and only the flagged dependencies the reader reaches are counted
+  (`reachable_spof_detail`).
+- **The risk matrices** are drawn on criteria the reader reaches or that one of
+  their risk assessments names (`dashboard_risk_criteria`) : the default one
+  first, then a validated one, else the generic 5x5 matrix.
+- **An indicator** is offered, and its widget filled, only when the reader
+  reaches it : an indicator placed on the dashboard and since moved out of
+  reach leaves its widget empty.
+- Instance-wide on purpose : the first steps (they describe the instance, see
+  above) and the count of supplier types (a configuration catalogue filed under
+  no scope).
+
+An **overdue action plan** (the *Reschedule* item of Today's actions, the
+briefing, the live refresh) is one past its target date on any step of its
+lifecycle but an exit (closed, cancelled, archived), read off the lifecycle by
+`overdue_action_plans` : the page and its live refresh count the same plans.
+
 ## Layout model
 
 The dashboard has **two zones**: a **main area** (normal width, directly below
@@ -291,11 +354,16 @@ mode and shown only as a removable placeholder while editing.
 
 Toggled client-side (no reload). Entering edit mode sets `body.dash-editing`,
 which reveals the dotted placement grid (on both zones), the per-widget chrome
-(remove button, drag grip, a **config gear** on configurable widgets, resize
-menu) and the wiggle animation. Reordering uses
-[SortableJS](https://sortablejs.github.io/Sortable/) (lazy-loaded from a CDN,
-like ECharts): each zone is its own sortable, sharing a group, so a widget can be
-**dragged between the main area and the rail** - its `zone` is updated on drop.
+(remove button, drag grip, two **move buttons**, a **config gear** on
+configurable widgets, resize menu) and the wiggle animation. Reordering uses
+[SortableJS](https://sortablejs.github.io/Sortable/) (lazy-loaded from
+`static/vendor/`, like ECharts): each zone is its own sortable, sharing a group,
+so a widget can be **dragged between the main area and the rail** - its `zone`
+is updated on drop. The move buttons (*Move earlier* / *Move later*) are the
+keyboard's equivalent of the drag (WCAG 2.1.1, 2.5.7) : each shifts the widget
+one place in the reading order, stepping over hidden widgets and entering the
+neighbouring zone past the end of its own; the move is announced in the live
+region and the button keeps the focus.
 The resize menu is hidden in the rail (rail widgets fill the rail width).
 
 Adding and removing depends on the widget kind. A **singleton** is removed by
