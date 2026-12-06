@@ -14,7 +14,7 @@ Every domain record runs a registered lifecycle. A lifecycle is an ordered set o
 
 The engine is specified in [governance/lifecycle.md](Specs-Governance-Lifecycle); the governance contract is in [governance/workflow.md](Specs-Governance-Workflow).
 
-**36 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
+**43 lifecycles** are declared in code. An administrator can override any of them from `/config/lifecycles/`; this page documents the shipped defaults.
 
 ## Summary
 
@@ -22,8 +22,12 @@ The engine is specified in [governance/lifecycle.md](Specs-Governance-Lifecycle)
 | --- | --- | --- | --- | --- |
 | [`acknowledgement_campaign`](#acknowledgement-campaign) | 4 | 4 | graph | `documents.AcknowledgementCampaign` |
 | [`action_plan`](#action-plan) | 10 | 17 | graph | `compliance.ComplianceActionPlan` |
+| [`business_impact_analysis`](#business-impact-analysis) | 4 | 4 | graph | `continuity.BusinessImpactAnalysis` |
 | [`certificate`](#certificate) | 7 | 7 | graph | `assets.Certificate` |
+| [`competency`](#competency) | 3 | 3 | graph | `training.Competency` |
 | [`compliance_assessment`](#compliance-assessment) | 7 | 8 | graph | `compliance.ComplianceAssessment` |
+| [`continuity_exercise`](#continuity-exercise) | 4 | 5 | graph | `continuity.ContinuityExercise` |
+| [`continuity_plan`](#continuity-plan) | 4 | 6 | graph | `continuity.ContinuityPlan` |
 | [`contract`](#contract) | 7 | 7 | graph | `assets.Contract` |
 | [`control`](#control) | 4 | 7 | graph | `controls.Control` |
 | [`control_test`](#control-test) | 3 | 3 | graph | `controls.ControlTest` |
@@ -41,6 +45,7 @@ The engine is specified in [governance/lifecycle.md](Specs-Governance-Lifecycle)
 | [`incident_notification`](#incident-notification) | 8 | 9 | graph | `incidents.IncidentNotification` |
 | [`management_review`](#management-review) | 7 | 9 | graph | `reports.ManagementReview` |
 | [`personal_data_breach`](#personal-data-breach) | 6 | 9 | graph | `incidents.PersonalDataBreach` |
+| [`plan_activation`](#plan-activation) | 4 | 3 | graph | `continuity.PlanActivation` |
 | [`policy`](#policy) | 3 | 3 | graph | `documents.Policy` |
 | [`policy_version`](#policy-version) | 4 | 4 | graph | `documents.PolicyVersion` |
 | [`post_incident_review`](#post-incident-review) | 8 | 10 | graph | `incidents.PostIncidentReview` |
@@ -53,6 +58,8 @@ The engine is specified in [governance/lifecycle.md](Specs-Governance-Lifecycle)
 | [`site`](#site) | 6 | 7 | graph | `context.Site` |
 | [`supplier`](#supplier) | 8 | 10 | cycle | `assets.Supplier` |
 | [`support_asset`](#support-asset) | 8 | 10 | graph | `assets.SupportAsset` |
+| [`training_campaign`](#training-campaign) | 4 | 4 | graph | `training.TrainingCampaign` |
+| [`training_course`](#training-course) | 3 | 3 | graph | `training.TrainingCourse` |
 | [`trust_center_document_request`](#trust-center-document-request) | 5 | 6 | graph | `trust_center.DocumentRequest` |
 | [`trust_center_publication`](#trust-center-publication) | 4 | 6 | graph | `trust_center.TrustCenterCertification`, `trust_center.TrustCenterDocument`, `trust_center.TrustCenterMeasure`, `trust_center.TrustCenterSubprocessor` |
 | [`vulnerability`](#vulnerability) | 7 | 9 | graph | `risks.Vulnerability` |
@@ -120,6 +127,28 @@ Run by `compliance.ComplianceActionPlan`.
 | any | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
 
+## business_impact_analysis
+
+Run by `continuity.BusinessImpactAnalysis`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `in_review` | In review | intermediate | - | - | - |
+| `validated` | Validated | intermediate | yes | yes | - |
+| `archived` | Superseded | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `in_review` | Submit for review | - | `update` | - |
+| `in_review` | `draft` | Send back | yes | `approve` | - |
+| `in_review` | `validated` | Validate | - | `approve` | - |
+| `validated` | `archived` | Archive | yes | `approve` | - |
+
 ## certificate
 
 Run by `assets.Certificate`.
@@ -147,6 +176,26 @@ Run by `assets.Certificate`.
 | `under_renewal` | `suspended` | Suspend | - | - | - |
 | `under_renewal` | `expired` | Expire | - | - | - |
 | any | `archived` | Archive | - | - | - |
+
+## competency
+
+Run by `training.Competency`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `approve` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
 
 ## compliance_assessment
 
@@ -176,6 +225,53 @@ Run by `compliance.ComplianceAssessment`.
 | `completed` | `closed` | Closed | - | - | - |
 | any | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
+
+## continuity_exercise
+
+Run by `continuity.ContinuityExercise`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Planned | draft | - | - | yes |
+| `conducted` | Conducted | intermediate | - | - | - |
+| `validated` | Validated | intermediate | yes | - | - |
+| `archived` | Archived | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `conducted` | Record results | - | `update` | - |
+| `conducted` | `draft` | Send back | yes | `approve` | - |
+| `conducted` | `validated` | Validate | - | `approve` | - |
+| `draft` | `archived` | Cancel | yes | `update` | - |
+| `validated` | `archived` | Archive | yes | `approve` | - |
+
+## continuity_plan
+
+Run by `continuity.ContinuityPlan`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `in_review` | In review | intermediate | - | - | - |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `in_review` | Submit for review | - | `update` | - |
+| `in_review` | `draft` | Send back | yes | `approve` | - |
+| `in_review` | `active` | Approve | - | `approve` | - |
+| `active` | `draft` | Revise | yes | `update` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
 
 ## contract
 
@@ -642,6 +738,27 @@ Run by `incidents.PersonalDataBreach`.
 | any | `archived` | Archive | yes | `approve` | - |
 | `archived` | `draft` | Restore | - | `approve` | - |
 
+## plan_activation
+
+Run by `continuity.PlanActivation`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Declared | draft | - | - | - |
+| `active` | Active | intermediate | yes | - | - |
+| `stood_down` | Stood down | intermediate | yes | - | - |
+| `archived` | Archived | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `create` | - |
+| `active` | `stood_down` | Stand down | yes | `update` | - |
+| `stood_down` | `archived` | Archive | yes | `approve` | - |
+
 ## policy
 
 Run by `documents.Policy`.
@@ -990,6 +1107,48 @@ Run by `assets.SupportAsset`.
 | `decommissioned` | `disposed` | Dispose | - | - | - |
 | `disposed` | `archived` | Archive | - | - | - |
 | `archived` | `draft` | Restore | - | - | - |
+
+## training_campaign
+
+Run by `training.TrainingCampaign`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `running` | Running | intermediate | yes | - | - |
+| `closed` | Closed | intermediate | yes | - | - |
+| `archived` | Archived | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `running` | Launch | - | `approve` | - |
+| `running` | `closed` | Close | - | `update` | - |
+| `closed` | `archived` | Archive | yes | `approve` | - |
+| `draft` | `archived` | Archive | yes | `approve` | - |
+
+## training_course
+
+Run by `training.TrainingCourse`.
+
+### Steps
+
+| Code | Label | Kind | In reports | Linkable | Deletable |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | Draft | draft | - | - | yes |
+| `active` | Active | intermediate | yes | yes | - |
+| `archived` | Retired | archived | - | - | - |
+
+### Transitions
+
+| From | To | Label | Comment required | Permission | Restricted to roles |
+| --- | --- | --- | --- | --- | --- |
+| `draft` | `active` | Activate | - | `approve` | - |
+| `active` | `archived` | Retire | yes | `approve` | - |
+| `draft` | `archived` | Retire | yes | `update` | - |
 
 ## trust_center_document_request
 

@@ -28,6 +28,8 @@ exact rules an entity is held to, that is the
 | [Compliance](User-Guide-Compliance) | Frameworks, requirements, assessments, findings, nonconformities, action plans |
 | [Controls](User-Guide-Controls) | Security controls, their tests and runs, derived effectiveness, evidence, findings from failed tests |
 | [Documents](User-Guide-Documents) | Policies and procedures, versions in force, review cycle, acknowledgement campaigns |
+| [Training and awareness](User-Guide-Training) | Training courses, competencies, training campaigns, the competency matrix, my trainings |
+| [Business continuity](User-Guide-Continuity) | Impact analyses, continuity plans and their recovery steps, exercises, activations and their log |
 | [Risks](User-Guide-Risks) | ISO 27005 and EBIOS RM assessments, the register, treatment, acceptance |
 | [Incidents](User-Guide-Incidents) | Events, incidents, evidence, statutory notifications, breaches, post-incident reviews |
 | [Trust Center](User-Guide-Trust-Center) | Publishing your security posture, and handling document requests |

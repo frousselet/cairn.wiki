@@ -8,7 +8,7 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](Reference-MCP-Server).
 
-**825 tools** are registered, across **11 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**906 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
@@ -17,13 +17,15 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | Assets | 138 | [mcp-tools-assets.md](Reference-Generated-MCP-Tools-Assets) |
 | Compliance | 64 | [mcp-tools-compliance.md](Reference-Generated-MCP-Tools-Compliance) |
 | Governance and context | 130 | [mcp-tools-context.md](Reference-Generated-MCP-Tools-Context) |
+| Business continuity | 45 | [mcp-tools-continuity.md](Reference-Generated-MCP-Tools-Continuity) |
 | Controls | 34 | [mcp-tools-controls.md](Reference-Generated-MCP-Tools-Controls) |
 | Documents | 33 | [mcp-tools-documents.md](Reference-Generated-MCP-Tools-Documents) |
-| General | 20 | [mcp-tools-general.md](Reference-Generated-MCP-Tools-General) |
+| General | 23 | [mcp-tools-general.md](Reference-Generated-MCP-Tools-General) |
 | Incidents | 103 | [mcp-tools-incidents.md](Reference-Generated-MCP-Tools-Incidents) |
 | Reports and management review | 19 | [mcp-tools-reports.md](Reference-Generated-MCP-Tools-Reports) |
 | Risks | 223 | [mcp-tools-risks.md](Reference-Generated-MCP-Tools-Risks) |
 | System and administration | 19 | [mcp-tools-system.md](Reference-Generated-MCP-Tools-System) |
+| Training and awareness | 33 | [mcp-tools-training.md](Reference-Generated-MCP-Tools-Training) |
 | Trust Center | 42 | [mcp-tools-trust-center.md](Reference-Generated-MCP-Tools-Trust-Center) |
 
 ## Assets
@@ -373,6 +375,56 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `update_swot_item` | `context.swot.update` | Update an existing swot item |
 | `update_swot_strategy` | `context.swot.update` | Update an existing swot strategy |
 
+## Business continuity
+
+| Tool | Permission | Description |
+| --- | --- | --- |
+| `activate_continuity_plan` | `continuity.activation.create` | Activate an active continuity plan (RG-BCM-16) : opens the activation log and notifies the plan owner and the users of the steps' roles (RG-BCM-19). A plan has at most one active activation. |
+| `add_activation_log_entry` | `continuity.activation.update` | Append a line to the log of an active activation (RG-BCM-17). Give step_id to mark a recovery step reached, once. The log is never edited. |
+| `add_bia_entry` | `continuity.bia.update` | Add an entry to a draft business impact analysis : one activity or one essential asset (RG-BCM-01), its impact scores, MTD, RTO, RPO and dependencies. Requires continuity.bia.update : an entry is part of its analysis. |
+| `add_recovery_step` | `continuity.plan.update` | Add a recovery step to a draft plan (RG-BCM-07, RG-BCM-08). Target times grow with the order. Requires continuity.plan.update. |
+| `business_impact_analysis_allowed_transitions` | `continuity.bia.read` | List the lifecycle transitions the caller may perform on a business impact analysis from its current state. |
+| `continuity_exercise_allowed_transitions` | `continuity.exercise.read` | List the lifecycle transitions the caller may perform on a continuity exercise from its current state. |
+| `continuity_plan_allowed_transitions` | `continuity.plan.read` | List the lifecycle transitions the caller may perform on a continuity plan from its current state. |
+| `create_business_impact_analysis` | `continuity.bia.create` | Create a draft business impact analysis. Only the name is required; add its entries with add_bia_entry, then submit it with transition_business_impact_analysis(target_state='in_review'). Validating it (target_state='validated') writes the MTD, RTO and RPO of its essential assets (RG-BCM-05). |
+| `create_continuity_exercise` | `continuity.exercise.create` | Plan an exercise of an active plan. Record its results with update_continuity_exercise, then freeze them with transition_continuity_exercise(target_state='conducted'); validating it (target_state='validated') moves the next exercise date of the plan (RG-BCM-13). |
+| `create_continuity_plan` | `continuity.plan.create` | Create a draft continuity plan. The name and the type are required; add its steps with add_recovery_step, then submit it with transition_continuity_plan(target_state='in_review') and approve it (target_state='active'). An active plan is changed by revising it (target_state='draft', comment). |
+| `delete_bia_entry` | `continuity.bia.update` | Remove an entry while its analysis is a draft (RG-BCM-04). |
+| `delete_business_impact_analysis` | `continuity.bia.delete` | Delete a draft business impact analysis and its entries. Past its draft it is archived instead. |
+| `delete_continuity_exercise` | `continuity.exercise.delete` | Delete a planned exercise. Once conducted it is kept; a planned one can also be cancelled. |
+| `delete_continuity_plan` | `continuity.plan.delete` | Delete a draft continuity plan and its steps. Past its draft it is retired instead. |
+| `delete_recovery_step` | `continuity.plan.update` | Remove a recovery step while its plan is a draft (RG-BCM-08). |
+| `get_activation_log` | `continuity.activation.read` | Read the write-once log of an activation, oldest first (RG-BCM-17). |
+| `get_business_impact_analysis` | `continuity.bia.read` | Get a business impact analysis with its figures and what it still needs before it is submitted ('completeness'). List its entries with list_bia_entries(analysis_id=...). |
+| `get_business_impact_analysis_history` | `continuity.bia.read` | Return the change history of a business impact analysis : field changes and lifecycle transitions with their comments. |
+| `get_continuity_exercise` | `continuity.exercise.read` | Get a continuity exercise with its results, whether the objective was met and the finding raised from it. |
+| `get_continuity_exercise_history` | `continuity.exercise.read` | Return the change history of a continuity exercise : field changes and lifecycle transitions with their comments. |
+| `get_continuity_plan` | `continuity.plan.read` | Get a continuity plan with its ordered recovery steps, its coverage, its feasibility and what it still needs before it is submitted ('completeness'). |
+| `get_continuity_plan_history` | `continuity.plan.read` | Return the change history of a continuity plan : field changes and lifecycle transitions with their comments. |
+| `get_plan_activation` | `continuity.activation.read` | Get an activation of a continuity plan. Read its log with get_activation_log. |
+| `get_plan_activation_history` | `continuity.activation.read` | Return the change history of a plan activation : field changes and lifecycle transitions with their comments. |
+| `get_plan_feasibility` | `continuity.plan.read` | Compare the recovery time of a plan (the latest step target, in minutes) with the smallest RTO of the targets it covers in the latest validated analysis (RG-BCM-10). |
+| `list_bia_entries` | `continuity.bia.read` | List the entries of the business impact analyses : target, MTD, RTO, RPO, worst impact and suggested MTD. |
+| `list_business_impact_analyses` | `continuity.bia.read` | List the business impact analyses (BIA) : status, owner, number of entries, validation and review dates. |
+| `list_continuity_exercises` | `continuity.exercise.read` | List the continuity exercises : plan, type, dates, outcome and whether the objective was met. |
+| `list_continuity_plans` | `continuity.plan.read` | List the continuity plans : type, owner, recovery time, next exercise date, exercise overdue and RTO not met flags. |
+| `list_exercise_overdue_plans` | `continuity.plan.read` | List the active plans whose next exercise date has passed (RG-BCM-13). |
+| `list_plan_activations` | `continuity.activation.read` | List the activations of the continuity plans : plan, incident, when, by whom, stand-down and achieved recovery time. |
+| `list_recovery_steps` | `continuity.plan.read` | List the recovery steps of the plans, in order. |
+| `plan_activation_allowed_transitions` | `continuity.activation.read` | List the lifecycle transitions the caller may perform on a plan activation from its current state. |
+| `raise_finding_from_exercise` | `continuity.exercise.approve` | Raise a finding from a validated exercise whose outcome is partial or fail (RG-BCM-15), its lessons learned as the description. Once per exercise. Requires continuity.exercise.approve. |
+| `reorder_recovery_steps` | `continuity.plan.update` | Put the steps of a draft plan in a new order : give every step of the plan, once, first to last. |
+| `stand_down_activation` | `continuity.activation.update` | Stand an activation down (RG-BCM-18) : stamps who and when and the achieved recovery time (activation to the last step reached). |
+| `transition_business_impact_analysis` | `continuity.bia.read` | Change the lifecycle state of a business impact analysis. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `transition_continuity_exercise` | `continuity.exercise.read` | Change the lifecycle state of a continuity exercise. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `transition_continuity_plan` | `continuity.plan.read` | Change the lifecycle state of a continuity plan. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `transition_plan_activation` | `continuity.activation.read` | Change the lifecycle state of a plan activation. The transition is checked against its lifecycle : required permission, mandatory comment and the gates of module 10 (what the record still needs). |
+| `update_bia_entry` | `continuity.bia.update` | Update an entry while its analysis is a draft (RG-BCM-04). |
+| `update_business_impact_analysis` | `continuity.bia.update` | Update a draft business impact analysis (RG-BCM-04). Past its draft it is refused : send it back with transition_business_impact_analysis first. |
+| `update_continuity_exercise` | `continuity.exercise.update` | Update an exercise. Its results are frozen once recorded (RG-BCM-12). |
+| `update_continuity_plan` | `continuity.plan.update` | Update a draft continuity plan (RG-BCM-08). On an active plan only exercise_frequency_months is accepted : revise the plan first. |
+| `update_recovery_step` | `continuity.plan.update` | Update a recovery step while its plan is a draft (RG-BCM-08). |
+
 ## Controls
 
 | Tool | Permission | Description |
@@ -463,15 +515,18 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `get_dashboard_layout` | - | Get the currently authenticated user's home-dashboard widget layout (ordered list of {key, id, size, visible, zone, params}) and the catalogue of available widgets with their allowed sizes. `id` is the widget type and `key` is the per-instance id. A size is a 'WxH' tile token: width W in 1..4 quarter-columns (1=1/4 .. 4=full width) by height H in 1..4 fixed row units, e.g. '2x1' or '4x2'. A widget with `multiple: true` (e.g. 'indicator') can appear several times, each instance carrying its own `params` (the indicator widget takes `{indicator: <id>, show_chart: bool}`). |
 | `get_glossary` | - | The vocabulary of the application : each notion under the one name the interface gives it (essential asset, stakeholder, control...), a plain definition, the other names people know it by, and the acronyms spelled out (ISMS, RTO, SPOF...). Use it to speak the words the user sees on screen, and to map a word they use (asset, audit, CIA) to the name the product uses. No permission required : it holds no record. |
 | `get_me` | - | Get information about the currently authenticated user, including capability flags: 'can_override_import_dates' (may set created_at / updated_at on import) and 'can_create_users'. |
-| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, controls, batch, workflow, permissions, examples, users |
+| `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, training, controls, continuity, batch, workflow, permissions, examples, users |
 | `kanban_board` | - | Get the unified To do / Doing / Done board aggregating action plans, treatment actions, audits and risk assessments (read-only) |
 | `list_dependencies` | - | List the third-party open source components this Cairn instance is built on : name, owner (the organisation publishing it), resolved version, official repository URL and what each one is used for. Same registry as the About modal. Optionally filtered by group. |
 | `list_my_pending_acknowledgements` | - | List the documents the authenticated user has been asked to acknowledge and has not yet, soonest deadline first: the campaign, the document and version, the due date, and the exact statement to confirm. Needs no permission: every user sees their own requests. Read the text with get_policy_version(policy_version_id) before acknowledging. |
+| `list_my_trainings` | - | List the trainings of the authenticated user: the enrolments still to complete (soonest deadline first, with the statement to confirm when the course allows self-attestation), the competencies their roles and groups require with their status and validity, and their last 50 completed, failed, excused or expired enrolments. Needs no permission: every user sees their own. |
 | `list_notifications` | - | List the currently authenticated user's in-app notifications (most recent first), with the unread count. Set unread_only=true to only return unread notifications. |
 | `list_policy_acknowledgements` | - | List acknowledgement rows (one per addressee and campaign): the caller's own rows, plus the rows of the campaigns within their scopes when they hold documents.acknowledgement.read. Rows are write-once evidence and have no update or delete tool. |
 | `list_saved_filters` | - | List the current user's saved list filters (own + shared). Optional view_key (e.g. 'context.issue') narrows to one list. |
+| `list_training_enrolments` | - | List training enrolments (one per person and campaign): the caller's own, plus those of the campaigns within their scopes when they hold training.campaign.read. Enrolments are evidence and have no create, update or delete tool: record_training_completion, self_attest_training, excuse_enrolment and import_training_completions are their only write paths. |
 | `mark_all_notifications_read` | - | Mark all of the authenticated user's unread notifications as read. |
 | `mark_notification_read` | - | Mark one of the authenticated user's notifications as read. |
+| `self_attest_training` | - | Declare, as the authenticated user, that one has completed a training one is enrolled in (RG-TRN-08), when its course allows self-attestation. Records today's date, the confirmed statement and the 'self' channel on a write-once enrolment. Only the addressee can self-attest. Only act on the user's explicit confirmation that they completed it. |
 | `update_dashboard_layout` | - | Replace the currently authenticated user's home-dashboard widget layout. Pass `layout` as an ordered list of {key, id, size, visible, zone, params} instances; use get_dashboard_layout first to discover widget ids, allowed sizes and which widgets are 'multiple'. Give each instance of a 'multiple' widget a distinct key. The payload is sanitised against the registry. |
 | `update_me` | - | Update the currently authenticated user's profile (self-service). Accepts first_name, last_name, phone, language, timezone, theme_preference. |
 
@@ -858,6 +913,44 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `transition_mcp_skill` | `system.mcp_skill.read` | Change the lifecycle state of a mcp skill (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
 | `update_company_settings` | `system.config.update` | Update company settings (name, application name, AI assistant name, address, accent colour, and/or whether the company logo replaces the Cairn logo) |
 | `update_mcp_skill` | `system.mcp_skill.update` | Update an existing mcp skill |
+
+## Training and awareness
+
+| Tool | Permission | Description |
+| --- | --- | --- |
+| `add_training_campaign_newcomers` | `training.campaign.update` | Re-resolve the audience of a running training campaign (RG-TRN-05): creates an enrolment, and sends the request, for every user, group member or role assignee who has none yet. Existing enrolments are never touched. Recorded in the campaign history. |
+| `batch_create_competencys` | `training.competency.create` | Create or upsert multiple competencys in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `batch_create_training_campaigns` | `training.campaign.create` | Create or upsert multiple training campaigns in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `batch_create_training_courses` | `training.course.create` | Create or upsert multiple training courses in one call (max 500). Non-atomic: valid items are applied even if others fail. Pass 'match_on' (a list of field names, e.g. ["name"]) to make the call idempotent: each item whose match_on values already exist is UPDATED in place instead of duplicated, so a failed import can be safely replayed. Returns per-item status (created / updated / error) with created, updated and error counts. |
+| `competency_allowed_transitions` | `training.competency.read` | List the lifecycle transitions the caller may perform on a competency from its current state. |
+| `create_competency` | `training.competency.create` | Create a new competency |
+| `create_training_campaign` | `training.campaign.create` | Create a draft training campaign asking an audience (users, groups, roles) to complete one course by a due date. Nothing is sent until the campaign is launched with transition_training_campaign(target_state='running'), which requires an active course, an audience and a due date not yet past, and resolves the audience once into one enrolment per active person; get_training_campaign lists what is still missing ('completeness'). |
+| `create_training_course` | `training.course.create` | Create a new training course |
+| `delete_competency` | `training.competency.delete` | Delete a competency |
+| `delete_training_campaign` | `training.campaign.delete` | Delete a training campaign |
+| `delete_training_course` | `training.course.delete` | Delete a training course |
+| `excuse_enrolment` | `training.campaign.update` | Excuse a pending training enrolment (a leaver, a long absence) with a mandatory reason (RG-TRN-07). The enrolment leaves the completion rate's denominator and keeps its history; it can never be changed again. |
+| `get_competency` | `training.competency.read` | Get a competency by ID |
+| `get_competency_history` | `training.competency.read` | Return the change history of a competency: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_competency_matrix` | `training.competency.read` | Read the competency matrix (RG-TRN-14, RG-TRN-15): for every active person required to hold an active competency (through their roles or groups), one cell per required competency with its status (up_to_date, expiring within 60 days, expired, missing), the latest valid completion and its end of validity. Only completed enrolments count: a later fail does not remove a valid competency. |
+| `get_training_campaign` | `training.campaign.read` | Get a training campaign by ID |
+| `get_training_campaign_history` | `training.campaign.read` | Return the change history of a training campaign: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `get_training_campaign_progress` | `training.campaign.read` | Read the progress of a training campaign: enrolments by status (pending, completed, failed, excused, expired, total) and the completion rate, an integer percentage computed as completed / (all enrolments - excused ones) (RG-TRN-11), frozen once the campaign closes. |
+| `get_training_course` | `training.course.read` | Get a training course by ID |
+| `get_training_course_history` | `training.course.read` | Return the change history of a training course: field-level diffs, approval events and lifecycle transitions (with comments where recorded) merged into one reverse-chronological timeline. |
+| `import_training_completions` | `training.campaign.update` | Import completions into a running training campaign from a CSV given as text (RG-TRN-12, RG-TRN-13), for an export of a learning platform or a phishing simulation tool. Columns: email, completed_on (YYYY-MM-DD), optional score (0 to 100) and result (pass / fail). dry_run defaults to true and changes nothing: it reports what each line would do (complete, fail, already_done, unknown_person, not_in_audience, invalid). Call it again with dry_run=false, on the user's confirmation, to apply: only pending enrolments of people in the audience change, each keeping the file name and its SHA-256. |
+| `list_competencys` | `training.competency.read` | List competencys with optional search and filters |
+| `list_training_campaigns` | `training.campaign.read` | List training campaigns with optional search and filters |
+| `list_training_courses` | `training.course.read` | List training courses with optional search and filters |
+| `record_training_completion` | `training.campaign.update` | Record that a person completed a training (RG-TRN-08 to RG-TRN-10), as the trainer or the training manager: the date, an optional score, the 'mcp' channel and the caller as recorder, on a write-once enrolment. A score below the course's pass mark records a fail. The campaign must be running and the enrolment pending; the date can be at most 90 days before the launch and never in the future. |
+| `training_campaign_allowed_transitions` | `training.campaign.read` | List the lifecycle transitions the caller may perform on a training campaign from its current state. |
+| `training_course_allowed_transitions` | `training.course.read` | List the lifecycle transitions the caller may perform on a training course from its current state. |
+| `transition_competency` | `training.competency.read` | Change the lifecycle state of a competency (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_training_campaign` | `training.campaign.read` | Change the lifecycle state of a training campaign (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `transition_training_course` | `training.course.read` | Change the lifecycle state of a training course (e.g. draft -> pending -> validated -> archived). The transition is validated against the entity's workflow: required permission, mandatory comment, and side effects (owner notification on submit, validation stamping). |
+| `update_competency` | `training.competency.update` | Update an existing competency |
+| `update_training_campaign` | `training.campaign.update` | Update a training campaign. Everything is editable in draft; once launched, the course and the audience are fixed (RG-TRN-05) and only the name, message, due date, session details, trainer and scopes may change. |
+| `update_training_course` | `training.course.update` | Update an existing training course |
 
 ## Trust Center
 

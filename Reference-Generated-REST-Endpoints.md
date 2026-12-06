@@ -6,7 +6,7 @@
 
 The complete route table under `/api/v1/`. Authentication, pagination, filtering and the error contract are documented in [../rest-api.md](Reference-REST-API); the field-level contract of each resource is in its [specification](Specs).
 
-**478 routes** are published across **26 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
+**527 routes** are published across **28 groups**. Every route also answers at a `.<format>` suffix (`.json`, `.api`), which is omitted here.
 
 ## Groups
 
@@ -20,6 +20,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`company-settings`](#company-settings) | 1 |
 | [`compliance`](#compliance) | 36 |
 | [`context`](#context) | 68 |
+| [`continuity`](#continuity) | 23 |
 | [`controls`](#controls) | 18 |
 | [`dashboard-layout`](#dashboard-layout) | 1 |
 | [`dependencies`](#dependencies) | 1 |
@@ -35,6 +36,7 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | [`risks`](#risks) | 115 |
 | [`root`](#root) | 2 |
 | [`saved-filters`](#saved-filters) | 2 |
+| [`training`](#training) | 26 |
 | [`trust-center`](#trust-center) | 14 |
 | [`update-check`](#update-check) | 1 |
 | [`users`](#users) | 5 |
@@ -265,6 +267,34 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | `/api/v1/context/swot-analyses/<uuid:analysis_pk>/strategies/reorder/` | PATCH | `context.api.views.SwotStrategyViewSet` | `swot-strategies-reorder` |
 | `/api/v1/context/tags/` | GET, POST | `context.api.views.TagViewSet` | `tag-list` |
 | `/api/v1/context/tags/<pk>/` | DELETE, GET, PATCH, PUT | `context.api.views.TagViewSet` | `tag-detail` |
+
+## continuity
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/continuity/` | GET, OPTIONS | `rest_framework.routers.APIRootView` | `api-root` |
+| `/api/v1/continuity/activations/` | GET, POST | `continuity.api.views.PlanActivationViewSet` | `planactivation-list` |
+| `/api/v1/continuity/activations/<pk>/` | GET | `continuity.api.views.PlanActivationViewSet` | `planactivation-detail` |
+| `/api/v1/continuity/activations/<pk>/history/` | GET | `continuity.api.views.PlanActivationViewSet` | `planactivation-history` |
+| `/api/v1/continuity/activations/<pk>/log/` | GET, POST | `continuity.api.views.PlanActivationViewSet` | `planactivation-log` |
+| `/api/v1/continuity/activations/<pk>/transition/` | GET, POST | `continuity.api.views.PlanActivationViewSet` | `planactivation-transition` |
+| `/api/v1/continuity/analyses/` | GET, POST | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-list` |
+| `/api/v1/continuity/analyses/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-detail` |
+| `/api/v1/continuity/analyses/<pk>/history/` | GET | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-history` |
+| `/api/v1/continuity/analyses/<pk>/transition/` | GET, POST | `continuity.api.views.BusinessImpactAnalysisViewSet` | `businessimpactanalysis-transition` |
+| `/api/v1/continuity/bia-entries/` | GET, POST | `continuity.api.views.BiaEntryViewSet` | `biaentry-list` |
+| `/api/v1/continuity/bia-entries/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.BiaEntryViewSet` | `biaentry-detail` |
+| `/api/v1/continuity/exercises/` | GET, POST | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-list` |
+| `/api/v1/continuity/exercises/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-detail` |
+| `/api/v1/continuity/exercises/<pk>/history/` | GET | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-history` |
+| `/api/v1/continuity/exercises/<pk>/raise-finding/` | POST | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-raise-finding` |
+| `/api/v1/continuity/exercises/<pk>/transition/` | GET, POST | `continuity.api.views.ContinuityExerciseViewSet` | `continuityexercise-transition` |
+| `/api/v1/continuity/plans/` | GET, POST | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-list` |
+| `/api/v1/continuity/plans/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-detail` |
+| `/api/v1/continuity/plans/<pk>/history/` | GET | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-history` |
+| `/api/v1/continuity/plans/<pk>/transition/` | GET, POST | `continuity.api.views.ContinuityPlanViewSet` | `continuityplan-transition` |
+| `/api/v1/continuity/recovery-steps/` | GET, POST | `continuity.api.views.RecoveryStepViewSet` | `recoverystep-list` |
+| `/api/v1/continuity/recovery-steps/<pk>/` | DELETE, GET, PATCH, PUT | `continuity.api.views.RecoveryStepViewSet` | `recoverystep-detail` |
 
 ## controls
 
@@ -611,6 +641,37 @@ The complete route table under `/api/v1/`. Authentication, pagination, filtering
 | --- | --- | --- | --- |
 | `/api/v1/saved-filters/` | GET, POST | `accounts.api.views.SavedFilterViewSet` | `saved-filter-list` |
 | `/api/v1/saved-filters/<pk>/` | DELETE, GET, PATCH, PUT | `accounts.api.views.SavedFilterViewSet` | `saved-filter-detail` |
+
+## training
+
+| Path | Methods | View | URL name |
+| --- | --- | --- | --- |
+| `/api/v1/training/` | GET, OPTIONS | `rest_framework.routers.APIRootView` | `api-root` |
+| `/api/v1/training/campaigns/` | GET, POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-list` |
+| `/api/v1/training/campaigns/<pk>/` | DELETE, GET, PATCH, PUT | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-detail` |
+| `/api/v1/training/campaigns/<pk>/add-newcomers/` | POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-add-newcomers` |
+| `/api/v1/training/campaigns/<pk>/history/` | GET | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-history` |
+| `/api/v1/training/campaigns/<pk>/import/` | POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-import-completions` |
+| `/api/v1/training/campaigns/<pk>/transition/` | GET, POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-transition` |
+| `/api/v1/training/campaigns/batch/` | POST | `training.api.views.TrainingCampaignViewSet` | `trainingcampaign-batch-create` |
+| `/api/v1/training/competencies/` | GET, POST | `training.api.views.CompetencyViewSet` | `competency-list` |
+| `/api/v1/training/competencies/<pk>/` | DELETE, GET, PATCH, PUT | `training.api.views.CompetencyViewSet` | `competency-detail` |
+| `/api/v1/training/competencies/<pk>/history/` | GET | `training.api.views.CompetencyViewSet` | `competency-history` |
+| `/api/v1/training/competencies/<pk>/matrix/` | GET | `training.api.views.CompetencyViewSet` | `competency-matrix` |
+| `/api/v1/training/competencies/<pk>/transition/` | GET, POST | `training.api.views.CompetencyViewSet` | `competency-transition` |
+| `/api/v1/training/competencies/batch/` | POST | `training.api.views.CompetencyViewSet` | `competency-batch-create` |
+| `/api/v1/training/courses/` | GET, POST | `training.api.views.TrainingCourseViewSet` | `trainingcourse-list` |
+| `/api/v1/training/courses/<pk>/` | DELETE, GET, PATCH, PUT | `training.api.views.TrainingCourseViewSet` | `trainingcourse-detail` |
+| `/api/v1/training/courses/<pk>/history/` | GET | `training.api.views.TrainingCourseViewSet` | `trainingcourse-history` |
+| `/api/v1/training/courses/<pk>/transition/` | GET, POST | `training.api.views.TrainingCourseViewSet` | `trainingcourse-transition` |
+| `/api/v1/training/courses/batch/` | POST | `training.api.views.TrainingCourseViewSet` | `trainingcourse-batch-create` |
+| `/api/v1/training/enrolments/` | GET | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-list` |
+| `/api/v1/training/enrolments/<pk>/` | GET | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-detail` |
+| `/api/v1/training/enrolments/<pk>/complete/` | POST | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-complete` |
+| `/api/v1/training/enrolments/<pk>/excuse/` | POST | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-excuse` |
+| `/api/v1/training/enrolments/<pk>/self-attest/` | POST | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-self-attest` |
+| `/api/v1/training/enrolments/mine/` | GET | `training.api.views.TrainingEnrolmentViewSet` | `trainingenrolment-mine` |
+| `/api/v1/training/matrix/` | GET, OPTIONS | `training.api.views.MatrixView` | `matrix` |
 
 ## trust-center
 
