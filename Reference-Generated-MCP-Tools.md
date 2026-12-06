@@ -8,7 +8,7 @@ Cairn's MCP server exposes the whole platform to AI assistants and scripts over 
 
 Transport, authentication and client setup are in [../mcp-server.md](Reference-MCP-Server).
 
-**906 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
+**907 tools** are registered, across **13 modules**. Most entities carry the same surface : `list_*`, `get_*`, `create_*`, `batch_create_*`, `update_*`, `delete_*`, plus `*_transition`, `*_allowed_transitions` and `*_history` when the entity runs a lifecycle.
 
 ## Modules
 
@@ -20,7 +20,7 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | Business continuity | 45 | [mcp-tools-continuity.md](Reference-Generated-MCP-Tools-Continuity) |
 | Controls | 34 | [mcp-tools-controls.md](Reference-Generated-MCP-Tools-Controls) |
 | Documents | 33 | [mcp-tools-documents.md](Reference-Generated-MCP-Tools-Documents) |
-| General | 23 | [mcp-tools-general.md](Reference-Generated-MCP-Tools-General) |
+| General | 24 | [mcp-tools-general.md](Reference-Generated-MCP-Tools-General) |
 | Incidents | 103 | [mcp-tools-incidents.md](Reference-Generated-MCP-Tools-Incidents) |
 | Reports and management review | 19 | [mcp-tools-reports.md](Reference-Generated-MCP-Tools-Reports) |
 | Risks | 223 | [mcp-tools-risks.md](Reference-Generated-MCP-Tools-Risks) |
@@ -515,6 +515,7 @@ Transport, authentication and client setup are in [../mcp-server.md](Reference-M
 | `get_dashboard_layout` | - | Get the currently authenticated user's home-dashboard widget layout (ordered list of {key, id, size, visible, zone, params}) and the catalogue of available widgets with their allowed sizes. `id` is the widget type and `key` is the per-instance id. A size is a 'WxH' tile token: width W in 1..4 quarter-columns (1=1/4 .. 4=full width) by height H in 1..4 fixed row units, e.g. '2x1' or '4x2'. A widget with `multiple: true` (e.g. 'indicator') can appear several times, each instance carrying its own `params` (the indicator widget takes `{indicator: <id>, show_chart: bool}`). |
 | `get_glossary` | - | The vocabulary of the application : each notion under the one name the interface gives it (essential asset, stakeholder, control...), a plain definition, the other names people know it by, and the acronyms spelled out (ISMS, RTO, SPOF...). Use it to speak the words the user sees on screen, and to map a word they use (asset, audit, CIA) to the name the product uses. No permission required : it holds no record. |
 | `get_me` | - | Get information about the currently authenticated user, including capability flags: 'can_override_import_dates' (may set created_at / updated_at on import) and 'can_create_users'. |
+| `get_module_completeness` | - | Get how complete each module is for the authenticated user, least complete first (the dashboard's Completeness by module widget). Each entry is {key, label, icon, complete, total, percent, blocking, actions}: `complete` records out of `total` records the user may reach in the module's registers (archived ones left out), `percent` the rounded share, `blocking` the records a blocking requirement holds back, and `actions` the first blocking requirements as {record, url, action}. A module with no record to complete is left out. |
 | `help` | - | Get usage documentation for the Cairn MCP server. Call without arguments for the full guide, or with a topic for focused help. Topics: context, assets, compliance, risks, incidents, documents, training, controls, continuity, batch, workflow, permissions, examples, users |
 | `kanban_board` | - | Get the unified To do / Doing / Done board aggregating action plans, treatment actions, audits and risk assessments (read-only) |
 | `list_dependencies` | - | List the third-party open source components this Cairn instance is built on : name, owner (the organisation publishing it), resolved version, official repository URL and what each one is used for. Same registry as the About modal. Optionally filtered by group. |

@@ -15,7 +15,7 @@ it. Changing it is the [SDK](SDK).
 | [Testing](Technical-Testing) | Running the suite, how it is organised, what CI enforces |
 | [Contributing](Technical-Contributing) | Branch, commit and pull-request conventions |
 | [Documentation](Technical-Documentation) | How this documentation set is built, checked and published |
-| [Release process](Technical-Release-Process) | Tagging a version, the image, the GitHub release, the wiki |
+| [Release process](Technical-Release-Process) | Publishing a version : the tag, the GitHub release, the image, the wiki |
 
 ## Version
 
